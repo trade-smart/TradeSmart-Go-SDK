@@ -1,0 +1,44 @@
+name: Bug report
+description: Something does not work as documented
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste access tokens, secret keys, app keys, checksums or auth codes. Redact them.
+  - type: input
+    id: version
+    attributes:
+      label: SDK version (the module version in your go.mod)
+      placeholder: "v2.2.0"
+    validations:
+      required: true
+  - type: input
+    id: go
+    attributes:
+      label: Go version and operating system
+      description: The SDK supports Go 1.26 and later (`go version` shows it).
+      placeholder: "go1.27.4 linux/amd64 on Ubuntu 24.04"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: A minimal code sample using synthetic values.
+      render: go
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error output
+      description: Redact any credentials first.
+      render: text

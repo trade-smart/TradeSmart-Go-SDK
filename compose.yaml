@@ -1,0 +1,166 @@
+# Run every development command in Docker; nothing is installed on the host.
+#   docker compose build                                              # once / after Dockerfile changes
+#   docker compose run --rm deps                                      # once / after go.mod changes (fills the module cache)
+#   docker compose run --rm dev sh -c "gofmt -l . | (! grep .) && go vet ./... && golangci-lint run"
+#   docker compose run --rm dev go test -race -shuffle=on -coverprofile=coverage.out ./...   # unit + conformance + integration
+#   docker compose run --rm dev sh scripts/coverfloor.sh             # library coverage (root, analytics, greeks) at or above the floor
+#   docker compose run --rm dev sh scripts/crosscompile.sh            # windows/darwin vet + test -c
+#   docker compose run --rm dev sh scripts/arm64greeks.sh             # Greeks + conformance tests run as linux/arm64
+#   docker compose run --rm go126 go test -race ./...                 # Go 1.26 floor
+#   docker compose run --rm deps govulncheck ./...                    # known vulnerabilities (needs network)
+#   docker compose run --rm --service-ports login --client-id <ID>   # browser login (tradesmart login), saved for every SDK
+#   docker compose run --rm dev go run ./cmd/tradesmart token-path    # the token file path (inside the container)
+#   docker compose run --rm -e TRADESMART_LIVE_TESTS=1 live           # opt-in read-only live suite (after logging in)
+#   docker compose run --rm dev go vet -tags live ./tests/live/...    # the live suite builds (no network, nothing live)
+#   docker compose run --rm dev golangci-lint run --build-tags live ./tests/live/...   # and lints clean
+#   docker compose run --rm dev go vet -tags livedriver ./...                      # the live-order driver builds and vets
+#   docker compose run --rm dev go test -race -tags livedriver ./...                # its offline tests (offline broker, loopback)
+#   docker compose run --rm dev sh -c "CGO_ENABLED=0 go build -tags livedriver -trimpath -o bin/livedriver ./tests/livedriver"
+#                                                                     # the live-order driver the harness starts (static)
+#   docker compose run --rm dev sh -c "CGO_ENABLED=0 go build -tags livedriver -trimpath -o bin/livedriver-offline ./tests/livedriver/offline"
+#                                                                     # its offline twin, for the harness's offline tests
+# One test:
+#   docker compose run --rm dev go test -run TestVersion .
+# Rewrite api/v2.txt after an intended change of the exported API:
+#   docker compose run --rm dev go test -run TestAPI . -update
+# Gates: development = the gofmt/vet/lint line, the race test line with coverage, the coverage floor, the
+# cross-compile line, the arm64 Greeks line (and the two live-suite build lines after a change under
+# tests/live), and the two livedriver lines (vet and test); before a merge add go126, govulncheck and the
+# live-suite build lines.
+# Only `deps` and `live` have a network; `dev` and `go126` run with `network_mode: none` (loopback still
+# works), read modules only from the cache volume that `deps` fills, and never change go.mod or go.sum.
+# Only `live` receives the credential and opt-in variables and the saved-login volume, and only `login` the
+# login variables and that volume: no other service (the gates, the module download) needs them, so a gate
+# run never sees a token or a login.
+
+# Variables passed through from the host to the `live` service only, when set there (a key without a
+# value). TRADESMART_LIVE_TESTS is added there too, so no gate run can open the live suite.
+x-env: &env
+  TRADESMART_LIVE_ORDER_TESTS:
+  TRADESMART_LIVE_ORDER_ACCOUNT:
+  TRADESMART_LIVE_ORDER_OUTSIDE_HOURS:
+  TRADESMART_LIVE_ORDER_FUNDED:
+  TRADESMART_LIVE_ORDER_FILLS:
+  TRADESMART_LIVE_ORDER_MAX_BALANCE:
+  TRADESMART_LIVE_ORDER_UAT_IGNORE_OPEN:
+  TRADESMART_LIVE_ORDER_UAT_MATRIX:
+  TRADESMART_LIVE_SDKS:
+  TRADESMART_UAT_RUN_ID:
+  TRADESMART_LIVE_MOCK_SESSION:
+  TRADESMART_LIVE_MOCK_CONFIRM:
+  TRADESMART_LIVE_MOCK_OCO:
+  TRADESMART_LIVE_MOCK_GTT:
+  TRADESMART_LIVE_MOCK_AMO:
+  TRADESMART_LIVE_MOCK_ORDER_RATE:
+  TRADESMART_CLIENT_ID:
+  TRADESMART_ACCESS_TOKEN:
+  TRADESMART_APP_KEY:
+  TRADESMART_SECRET_KEY:
+  TRADESMART_BASE_URL:
+  TRADESMART_ENV:
+  TRADESMART_ENV_BASE_URL:
+  TRADESMART_ENV_WS_URL:
+  TRADESMART_ENV_AUTHORIZE_URL:
+  TRADESMART_ENV_SCRIPT_MASTER_URL:
+  TRADESMART_ENV_APP_KEY:
+  TRADESMART_ENV_SECRET_KEY:
+  TRADESMART_TOKEN_FILE:
+
+# The test services: no network, modules only from the cache volume, go.mod and go.sum never changed; no
+# credential, opt-in or login variable (the tests build their own isolated environment).
+x-test-env: &test-env
+  GOFLAGS: -mod=readonly
+  GOPROXY: "off"
+  GOTOOLCHAIN: local
+  GOTELEMETRY: "off"
+
+x-sdk: &sdk
+  volumes:
+    # The repository: tests find specifications/ in the first parent folder that holds it.
+    - .:/repo
+    # The module cache (filled by `deps`) and the build cache, shared by every service, never on the host.
+    - gomod:/gomod
+    - gocache:/gocache
+  working_dir: /repo
+
+x-go127: &go127
+  build:
+    context: .
+    args:
+      GO: "1.27"
+  image: tradesmart-go-dev:1.27.4
+
+services:
+  # Fills the module cache volume and checks it against go.sum (with network). Also runs govulncheck:
+  #   docker compose run --rm deps govulncheck ./...
+  deps:
+    <<: [*sdk, *go127]
+    environment:
+      GOTOOLCHAIN: local
+      GOTELEMETRY: "off"
+    command: ["sh", "-c", "go mod download && go mod verify"]
+
+  # Go 1.27: the main development service (format, vet, lint, tests with coverage, cross-compile).
+  dev:
+    <<: [*sdk, *go127]
+    network_mode: none
+    environment: *test-env
+
+  # Go 1.26: the floor (go.mod's go line).
+  go126:
+    <<: *sdk
+    build:
+      context: .
+      args:
+        GO: "1.26"
+    image: tradesmart-go-dev:1.26.11
+    network_mode: none
+    environment: *test-env
+
+  # The read-only live suite: the only test service with a network, and the only one with the credential
+  # variables and the saved login.
+  live:
+    <<: [*sdk, *go127]
+    volumes:
+      - .:/repo
+      - gomod:/gomod
+      - gocache:/gocache
+      # Saved login, shared with the other SDKs' compose projects (same volume, same folder as Python's).
+      - tradesmart-login:/root/.config/tradesmart
+    environment:
+      <<: *env
+      GOFLAGS: -mod=readonly
+      GOTOOLCHAIN: local
+      GOTELEMETRY: "off"
+      TRADESMART_LIVE_TESTS:
+    command: ["go", "test", "-tags", "live", "-p", "1", "-count=1", "./tests/live/..."]
+
+  # The browser login (the tradesmart command) with an automatic redirect, saved in the shared login volume:
+  #   docker compose run --rm --service-ports login --client-id <ID>
+  # The port is published on the host's loopback only (never 0.0.0.0); the redirect URL registered with
+  # TradeSmart stays http://127.0.0.1:8080/callback. Remove the login with
+  #   docker compose run --rm --entrypoint go login run ./cmd/tradesmart logout   (add --forget-keys for the keys)
+  login:
+    <<: [*sdk, *go127]
+    volumes:
+      - .:/repo
+      - gomod:/gomod
+      - gocache:/gocache
+      - tradesmart-login:/root/.config/tradesmart
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      GOFLAGS: -mod=readonly
+      GOTOOLCHAIN: local
+      GOTELEMETRY: "off"
+      TRADESMART_CLIENT_ID:
+      TRADESMART_APP_KEY:
+      TRADESMART_SECRET_KEY:
+    entrypoint: ["go", "run", "./cmd/tradesmart", "login", "--listen-host", "0.0.0.0"]
+
+volumes:
+  gomod:
+  gocache:
+  # Same volume as sdk-python's compose project, so one login serves every SDK.
+  tradesmart-login:
+    name: sdk-python_tradesmart-login

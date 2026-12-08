@@ -1,0 +1,1563 @@
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ExchangeBCD Exchange = "BCD"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ExchangeBFO Exchange = "BFO"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ExchangeBSE Exchange = "BSE"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ExchangeCDS Exchange = "CDS"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ExchangeMCX Exchange = "MCX"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ExchangeNFO Exchange = "NFO"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ExchangeNSE Exchange = "NSE"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeATPAbove GttAlertType = "ATP_A_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeATPBelow GttAlertType = "ATP_B_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeChangePercentAbove GttAlertType = "CH_PER_A_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeChangePercentBelow GttAlertType = "CH_PER_B_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeHigh52WAbove GttAlertType = "LTP_A_52HIGH_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeHigh52WBelow GttAlertType = "LTP_B_52HIGH_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeLTPAbove GttAlertType = "LTP_A_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeLTPBelow GttAlertType = "LTP_B_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeOCOBuy GttAlertType = "LMT_BOS_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeOCOSell GttAlertType = "LMT_SOB_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeOIAbove GttAlertType = "OI_A_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeOIBelow GttAlertType = "OI_B_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeTOIAbove GttAlertType = "TOI_A_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeTOIBelow GttAlertType = "TOI_B_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttAlertTypeVolumeAbove GttAlertType = "VOLUME_A_O"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttValidityDay GttValidity = "DAY"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const GttValidityGTT GttValidity = "GTT"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const OrderStatusCanceled OrderStatus = "CANCELED"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const OrderStatusComplete OrderStatus = "COMPLETE"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const OrderStatusOpen OrderStatus = "OPEN"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const OrderStatusPending OrderStatus = "PENDING"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const OrderStatusRejected OrderStatus = "REJECTED"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const OrderStatusTriggerPending OrderStatus = "TRIGGER_PENDING"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const OrderTypeLimit OrderType = "LMT"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const OrderTypeMarket OrderType = "MKT"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const OrderTypeSL OrderType = "SL-LMT"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const OrderTypeSLM OrderType = "SL-MKT"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ProductBO Product = "B"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ProductCNC Product = "C"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ProductCO Product = "H"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ProductMIS Product = "I"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ProductMTF Product = "F"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ProductNRML Product = "M"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const RateLimitRaise RateLimitMode = "raise"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const RateLimitWait RateLimitMode = "wait"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const StreamStateAuthenticating StreamState = "AUTHENTICATING"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const StreamStateClosed StreamState = "CLOSED"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const StreamStateConnected StreamState = "CONNECTED"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const StreamStateConnecting StreamState = "CONNECTING"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const StreamStateDisconnected StreamState = "DISCONNECTED"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const StreamStateReconnecting StreamState = "RECONNECTING"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const TransactionTypeBuy TransactionType = "B"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const TransactionTypeSell TransactionType = "S"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ValidityDay Validity = "DAY"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ValidityEOS Validity = "EOS"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ValidityIOC Validity = "IOC"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const Version = "2.2.0"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func At(t time.Time) TimeInput
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func BuildAuthorizeURL(cfg ClientConfig, appKey string) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func ComputeChecksum(appKey, secretKey, code string) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func ConfigFromMap(values map[string]any) (ClientConfig, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func Date(year int, month time.Month, day int) TimeInput
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func DefaultConfig() ClientConfig
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func Epoch(sec int64) TimeInput
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func FromEnv(cfg *ClientConfig) (*TradeSmart, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func FromEnvWith(opts *FromEnvOptions) (*TradeSmart, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func New(clientID string, opts *Options) (*TradeSmart, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func NewAccessToken(token string, issuedAt time.Time) (AccessToken, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func NewSecret(v string) Secret
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func NewStream(clientID string, token string, opts *StreamOptions) (*TradeSmartStream, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func NewStreamWithToken(clientID string, token AccessToken, opts *StreamOptions) (*TradeSmartStream, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func ParseExchange(s string) Exchange
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func ParseGttAlertType(s string) GttAlertType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func ParseGttValidity(s string) GttValidity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func ParseOrderStatus(s string) OrderStatus
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func ParseOrderType(s string) OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func ParseProduct(s string) Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func ParseScripKey(s string) (ScripKey, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func ParseTransactionType(s string) TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func ParseValidity(s string) Validity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func PriceFloat(f float64) Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func PriceInt(n int64) Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func PriceOf(d decimal.Decimal) Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func PriceText(s string) Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func RejectionKind(text string) string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func RoundToTick(price, tick decimal.Decimal) (decimal.Decimal, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func RunCommand(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func StreamFromClient(c *TradeSmart, opts *StreamOptions) (*TradeSmartStream, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func StreamFromEnv(opts *StreamOptions) (*TradeSmartStream, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func TimeText(s string) TimeInput
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *LiveOptionChain) Centre() *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *LiveOptionChain) Close() error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *LiveOptionChain) Exchange() Exchange
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *LiveOptionChain) Expiry() time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *LiveOptionChain) IsClosed() bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *LiveOptionChain) Recenter(ctx context.Context, strike Price) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *LiveOptionChain) Rows() []analytics.ChainRow
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *LiveOptionChain) Snapshot() *analytics.OptionChainSnapshot
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *LiveOptionChain) Strikes() []decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *LiveOptionChain) String() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *LiveOptionChain) Symbol() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) AccessToken() *AccessToken
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Buildup(ctx context.Context, exchange Exchange, token string) (*analytics.BuildupReading, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) CancelGtt(ctx context.Context, alertID string) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) CancelOco(ctx context.Context, alertID string) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) CancelOrder(ctx context.Context, orderID string) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) ClientID() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Close() error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Config() ClientConfig
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) DailyHistory(ctx context.Context, exchange Exchange, tradingSymbol string, from, to TimeInput) ([]DailyCandle, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) DownloadInstruments(ctx context.Context, exchange Exchange, opts *DownloadInstrumentsOptions) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) ExitOrder(ctx context.Context, orderID string, product Product) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Format(f fmt.State, _ rune)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) GenerateSession(ctx context.Context, code string) (AccessToken, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) GoString() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) GttAlertTypes(ctx context.Context) ([]string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) HistoricalData(ctx context.Context, exchange Exchange, token string, opts *HistoricalDataOptions) ([]Candle, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Holdings(ctx context.Context, opts *HoldingsOptions) ([]Holding, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Instruments(ctx context.Context, exchange Exchange, opts *InstrumentsOptions) ([]map[string]string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) LogValue() slog.Value
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) LoginURL() (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Margins(ctx context.Context) (*Limits, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) ModifyGtt(ctx context.Context, alertID string, p ModifyGttParams) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) ModifyOco(ctx context.Context, alertID string, p ModifyOcoParams) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) ModifyOrder(ctx context.Context, orderID string, p ModifyOrderParams) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) OptionChain(ctx context.Context, exchange Exchange, tradingSymbol string, strikePrice Price, count int) ([]OptionContract, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) OptionChainSnapshot(ctx context.Context, exchange Exchange, tradingSymbol string, strikePrice Price, count int) (*analytics.OptionChainSnapshot, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) OptionGreeks(ctx context.Context, exchange Exchange, tradingSymbol string, opts *OptionGreeksOptions) (*greeks.OptionGreeks, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) OrderHistory(ctx context.Context, orderID string) ([]OrderHistoryEntry, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) OrderMargin(ctx context.Context, p OrderMarginParams) (*OrderMargin, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Orders(ctx context.Context) ([]Order, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) PendingGtts(ctx context.Context) ([]Gtt, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) PlaceGtt(ctx context.Context, p PlaceGttParams) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) PlaceOco(ctx context.Context, p PlaceOcoParams) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) PlaceOrder(ctx context.Context, p PlaceOrderParams) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) PlaceSlicedOrder(ctx context.Context, p PlaceSlicedOrderParams) (*SlicedOrderResult, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Positions(ctx context.Context) ([]Position, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Profile(ctx context.Context) (*UserDetails, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Quote(ctx context.Context, exchange Exchange, token string) (*Quote, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Request(ctx context.Context, endpoint string, payload any, opts *RequestOptions) (any, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) SearchInstruments(ctx context.Context, text string) ([]ScripMatch, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) SecurityInfo(ctx context.Context, exchange Exchange, token string) (*SecurityInfo, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) SetAccessToken(token string) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) SetToken(t AccessToken) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) String() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Trades(ctx context.Context) ([]Trade, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) TriggeredGtts(ctx context.Context) ([]TriggeredGtt, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c ClientConfig) Format(f fmt.State, _ rune)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c ClientConfig) GoString() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c ClientConfig) LogValue() slog.Value
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c ClientConfig) String() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *APIError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *AuthenticationError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *ConfigurationError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *NetworkError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *NotFoundError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *OrderRejectedError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *OrderStatusUnknownError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *OrderStatusUnknownError) Unwrap() error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *PriceBandError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *RateLimitError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *RequestTimeoutError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *RequestValidationError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *ResponseParseError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *ServerError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *SubscriptionLimitError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *TradeSmartError) Error() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (e *TransportError) As(target any) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (g *Gtt) IsOco() bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (g *Gtt) StopLoss() *OcoSide
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (g *Gtt) Target() *OcoSide
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (g *TriggeredGtt) IsOco() bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (g *TriggeredGtt) StopLoss() *OcoSide
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (g *TriggeredGtt) Target() *OcoSide
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (k ScripKey) String() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (m *ConnectAck) MessageType() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (m *DepthAck) MessageType() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (m *DepthFeed) MessageType() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (m *HeartbeatAck) MessageType() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (m *OrderUpdate) MessageType() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (m *PositionAck) MessageType() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (m *PositionUpdate) MessageType() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (m *TouchlineAck) MessageType() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (m *TouchlineFeed) MessageType() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (m *UnknownMessage) MessageType() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (m *UnsubscribeAck) MessageType() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (o *RawObject) Get(key string) (any, bool)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (o *RawObject) Keys() []string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (o *RawObject) Len() int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (o *RawObject) String() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (o Options) Format(f fmt.State, _ rune)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (o Options) GoString() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (o Options) LogValue() slog.Value
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (o Options) String() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (p Price) IsZero() bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) Close() error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) GoString() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) HeartbeatAcks() int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) LogValue() slog.Value
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) Messages(ctx context.Context) iter.Seq2[StreamMessage, error]
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) OptionChain(ctx context.Context, exchange Exchange, symbol string, opts *OptionChainOptions) (*LiveOptionChain, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) ReconnectCount() int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) Run(ctx context.Context) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) Snapshot(key string) (map[string]string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) Start(ctx context.Context) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) State() StreamState
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) Stop(ctx context.Context) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) String() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) SubscribeDepth(ctx context.Context, keys ...ScripKey) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) SubscribeOrders(ctx context.Context) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) SubscribePositions(ctx context.Context) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) SubscribeTouchline(ctx context.Context, keys ...ScripKey) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) UnsubscribeDepth(ctx context.Context, keys ...ScripKey) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) UnsubscribeOrders(ctx context.Context) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) UnsubscribePositions(ctx context.Context) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) UnsubscribeTouchline(ctx context.Context, keys ...ScripKey) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s Secret) Equal(o Secret) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s Secret) Format(f fmt.State, _ rune)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s Secret) GoString() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s Secret) LogValue() slog.Value
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s Secret) MarshalJSON() ([]byte, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s Secret) MarshalText() ([]byte, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s Secret) Reveal() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s Secret) String() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) AccountID() *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) ExpiresAt() time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) ExpiresIn() *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) Format(f fmt.State, _ rune)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) GoString() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) IsExpired(now time.Time) bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) IssuedAt() time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) LogValue() slog.Value
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) Raw() *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) RefreshToken() Secret
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) String() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) Susertoken() Secret
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) Uname() *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) UserID() *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t AccessToken) Value() Secret
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (t TimeInput) IsZero() bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (v Exchange) IsKnown() bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (v GttAlertType) IsKnown() bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (v GttValidity) IsKnown() bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (v OrderStatus) IsKnown() bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (v OrderType) IsKnown() bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (v Product) IsKnown() bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (v TransactionType) IsKnown() bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (v Validity) IsKnown() bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type APIError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type APIError, Emsg string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type APIError, Endpoint string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type APIError, HTTPStatus *int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type APIError, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type APIError, RequestTime *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type APIError, embedded TradeSmartError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type AccessToken struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type AuthenticationError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type AuthenticationError, embedded APIError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle, Intc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle, Inth *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle, Intl *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle, Into *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle, Intoi *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle, Intv *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle, Intvwap *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle, OpenInterest *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle, Ssboe *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle, Time *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Candle, Volume *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, AlgoID string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, AuthorizeURL string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, BackoffBase time.Duration
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, BackoffCap time.Duration
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, BaseURL string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, CheckTokenExpiry bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, ConnectTimeout time.Duration
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, HeartbeatInterval time.Duration
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, InstrumentsDir string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, KeepaliveExpiry time.Duration
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, LogPayloads bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, MaxConnections int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, MaxKeepaliveConnections int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, MaxRetries int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, OrderRateLimitMaxWait time.Duration
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, OrderRateLimitPerMinute int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, OrderRateLimitPerSecond int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, RateLimitMode RateLimitMode
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, ReadTimeout time.Duration
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, ReconnectBackoffBase time.Duration
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, ReconnectBackoffCap time.Duration
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, ReconnectMaxAttempts *int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, ScriptMasterBaseURL string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, ScriptMasterRecheckMinutes int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, ScriptMasterRefreshTime string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, StreamBacklogLimit int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, UserAgent string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, WsAuthTimeout time.Duration
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, WsURL string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ConfigurationError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ConfigurationError, embedded TradeSmartError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ConnectAck struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ConnectAck, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ConnectAck, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ConnectAck, Status *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ConnectAck, T string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ConnectAck, UserID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DailyCandle struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DailyCandle, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DailyCandle, Intc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DailyCandle, Inth *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DailyCandle, Intl *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DailyCandle, Into *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DailyCandle, Intv *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DailyCandle, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DailyCandle, Ssboe *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DailyCandle, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DailyCandle, Time *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, AverageTradePrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bo1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bo2 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bo3 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bo4 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bo5 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bp1 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bp2 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bp3 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bp4 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bp5 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bq1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bq2 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bq3 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bq4 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Bq5 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Close *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Cp *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Ft *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, High *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, High52w *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, LastPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Lc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Le *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Low *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Low52w *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Ltq *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Ltt *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Open *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, OpenInterest *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, OrdMsg *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, PercentChange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Poi *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, So1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, So2 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, So3 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, So4 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, So5 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Sp1 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Sp2 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Sp3 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Sp4 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Sp5 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Sq1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Sq2 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Sq3 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Sq4 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Sq5 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, T string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Tbq *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, TickSize *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Toi *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Tsq *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Uc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Ue *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthAck, Volume *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, AverageTradePrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bo1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bo2 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bo3 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bo4 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bo5 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bp1 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bp2 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bp3 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bp4 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bp5 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bq1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bq2 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bq3 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bq4 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Bq5 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Close *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Cp *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Ft *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, High *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, High52w *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, LastPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Lc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Le *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Low *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Low52w *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Ltq *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Ltt *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Open *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, OpenInterest *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, OrdMsg *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, PercentChange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Poi *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, So1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, So2 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, So3 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, So4 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, So5 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Sp1 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Sp2 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Sp3 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Sp4 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Sp5 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Sq1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Sq2 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Sq3 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Sq4 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Sq5 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, T string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Tbq *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, TickSize *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Toi *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Tsq *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Uc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Ue *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Volume *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DownloadInstrumentsOptions struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DownloadInstrumentsOptions, DestDir string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DownloadInstrumentsOptions, Force bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Exchange string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Field struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Field, Key string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Field, Value any
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type FieldError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type FieldError, Loc []string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type FieldError, Msg string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type FieldError, Type string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type FromEnvOptions struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type FromEnvOptions, Config *ClientConfig
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type FromEnvOptions, Logger *slog.Logger
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, AccountID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, AlertID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, AlertType *GttAlertType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, AlertValidity *GttValidity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, OcoFirst *OcoLegRow
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, OcoSecond *OcoLegRow
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, OcoTriggers []OcoTrigger
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, OrderType *OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, Ordersource *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, Price *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, Product *Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, Quantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, SPrdtAli *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, Tag *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, TransactionType *TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, TriggerPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, TriggerValue *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Gtt, Validity *Validity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type GttAlertType string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type GttValidity string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HeartbeatAck struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HeartbeatAck, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HeartbeatAck, Ft *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HeartbeatAck, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HeartbeatAck, T string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HistoricalDataOptions struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HistoricalDataOptions, From TimeInput
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HistoricalDataOptions, Interval string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HistoricalDataOptions, To TimeInput
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Benqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Brkcolqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Btstcolqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Btstqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Colqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Dpqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Holdqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Instruments []HoldingInstrument
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Npoadqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Unplgdqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Upldprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Holding, Usedqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HoldingInstrument struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HoldingInstrument, Cname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HoldingInstrument, Dname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HoldingInstrument, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HoldingInstrument, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HoldingInstrument, LastPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HoldingInstrument, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HoldingInstrument, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HoldingInstrument, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HoldingInstrument, TickSize *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HoldingInstrument, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HoldingInstrument, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HoldingsOptions struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type HoldingsOptions, Product Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type InstrumentsOptions struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, AccountID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Addscripbskmrg *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, AuxBrkcollamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, AuxDaycash *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, AuxUnclearedcash *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, BlkAmt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Brkcollamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Brokerage *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, CacDaycash *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Cash *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, CashColl *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Cbu *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Collateral *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Csc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Daycash *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Expo *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Grcoll *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, GreexpoD *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Grexpo *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Marginused *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Marprt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Mtomcurper *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Payin *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Payout *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Pendordvallmt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Premium *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Prfname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Product *Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, RealizedPnl *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, RemarksAmt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, RemarksText *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, RequestTime *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Scripbskmar *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Seg *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Span *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Turnoverlmt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Unclearedcash *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Unmtom *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Limits, Varelm *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type LiveOptionChain struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams, AlertType GttAlertType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams, AlertValidity GttValidity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams, DisclosedQuantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams, Exchange Exchange
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams, OrderType OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams, Price Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams, Product Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams, Quantity int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams, Tag string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams, Tradingsymbol string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams, TransactionType TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams, TriggerPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams, TriggerValue Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyGttParams, Validity Validity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOcoParams struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOcoParams, AlertValidity GttValidity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOcoParams, Exchange Exchange
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOcoParams, Product Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOcoParams, Quantity int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOcoParams, StopLoss OcoLeg
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOcoParams, Tag string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOcoParams, Target OcoLeg
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOcoParams, Tradingsymbol string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOcoParams, TransactionType TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOcoParams, Validity Validity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOrderParams struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOrderParams, AlgoID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOrderParams, BookLossPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOrderParams, BookProfitPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOrderParams, Exchange Exchange
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOrderParams, OrderType OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOrderParams, Price Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOrderParams, Product Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOrderParams, Quantity int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOrderParams, Tag string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOrderParams, Tradingsymbol string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOrderParams, TrailPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOrderParams, TriggerPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ModifyOrderParams, Validity Validity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type NetworkError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type NetworkError, embedded TransportError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type NotFoundError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type NotFoundError, embedded APIError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLeg struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLeg, OrderType OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLeg, Price Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLeg, TriggerPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLeg, TriggerValue Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLegRow struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLegRow, AccountID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLegRow, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLegRow, OrderType *OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLegRow, Ordersource *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLegRow, Price *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLegRow, Product *Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLegRow, Quantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLegRow, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLegRow, Tag *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLegRow, TransactionType *TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoLegRow, TriggerPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoSide struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoSide, Leg OcoLegRow
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoSide, TriggerValue decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoTrigger struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoTrigger, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoTrigger, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoTrigger, TriggerValue *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OcoTrigger, VarName *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionChainOptions struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionChainOptions, AutoRecenter bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionChainOptions, Count int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionChainOptions, Expiry TimeInput
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionChainOptions, OnUpdate(chain *LiveOptionChain, row *analytics.ChainRow)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionChainOptions, Strike Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionChainOptions, Underlying string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionContract struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionContract, Cname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionContract, Dname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionContract, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionContract, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionContract, Instname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionContract, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionContract, OptionType *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionContract, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionContract, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionContract, StrikePrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionContract, TickSize *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionContract, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionContract, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionGreeksOptions struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionGreeksOptions, DividendYield *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionGreeksOptions, ExpiryTime string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionGreeksOptions, OptionPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionGreeksOptions, Rate *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionGreeksOptions, SpotPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OptionGreeksOptions, UnderlyingPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Options struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Options, AccessToken Secret
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Options, AppKey Secret
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Options, Config *ClientConfig
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Options, Logger *slog.Logger
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Options, SecretKey Secret
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Options, Token *AccessToken
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, AccountID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, AlgoID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Amo *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, AveragePrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, BookLossPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, BookProfitPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Brnchid *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, C *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Cancelqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Cname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, DisclosedQuantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Dname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, ExchTm *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, ExchangeOrderID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, FilledQuantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Instname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Ipaddr *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Kidid *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, MarketProtection *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Mult *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Norentm *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Ordenttm *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, OrderID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, OrderType *OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Ordersource *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, ParentID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Prcftr *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Price *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Product *Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Quantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Rejby *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, RejectReason *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Rprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Rqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, SPrdtAli *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, SnoFillid *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, SnoNumber *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, SrcUID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, StIntrn *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Status *OrderStatus
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Symname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Tag *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, TickSize *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, TrailPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, TransactionType *TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, TriggerPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, UIDevCode *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, UserID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Order, Validity *Validity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderAck struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderAck, DisplayMessage *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderAck, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderAck, OrderID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderAck, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderAck, RequestTime *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderAck, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, AccountID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, AlgoID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Amo *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, AveragePrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, BookLossPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, BookProfitPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Brnchid *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, C *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Cancelqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Cname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, DisclosedQuantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Dname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, ExchTm *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, ExchangeOrderID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, FilledQuantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Instname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, IntropExch *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Ipaddr *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Kidid *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, MarketProtection *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Mult *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Norentm *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Ordenttm *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, OrderID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, OrderType *OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Ordersource *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Pan *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, ParentID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Prcftr *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Price *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Product *Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Quantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Rejby *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, RejectReason *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Rprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Rpt *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Rqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, SPrdtAli *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, SnoFillid *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, SnoNumber *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, SrcUID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, StIntrn *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Status *OrderStatus
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Symname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Tag *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, TickSize *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, TrailPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, TransactionType *TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, TriggerPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, UIDevCode *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, UserID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderHistoryEntry, Validity *Validity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMargin struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMargin, Cash *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMargin, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMargin, Marginused *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMargin, Marginusedprev *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMargin, Ordermargin *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMargin, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMargin, Remarks *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMargin, RequestTime *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMargin, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMarginParams struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMarginParams, BookLossPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMarginParams, Exchange Exchange
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMarginParams, OrderID string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMarginParams, OrderType OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMarginParams, Price Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMarginParams, Product Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMarginParams, Quantity int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMarginParams, SnoNumber string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMarginParams, Tradingsymbol string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMarginParams, TransactionType TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderMarginParams, TriggerPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderRejectedError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderRejectedError, embedded APIError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderStatus string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderStatusUnknownError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderStatusUnknownError, Body string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderStatusUnknownError, Endpoint string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderStatusUnknownError, HTTPStatus *int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderStatusUnknownError, SlicedResult *SlicedOrderResult
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderStatusUnknownError, embedded TradeSmartError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderType string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, AccountID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Amo *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, AveragePrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, BookLossPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, BookProfitPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Cancelqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, DisclosedQuantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, ExchTm *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, ExchangeOrderID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, FilledQuantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Flid *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Flprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Flqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Fltm *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Ntm *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, OrderID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, OrderType *OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Pcode *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Price *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Quantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, RejectReason *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Reporttype *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, SnoNumber *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Snoordt *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Status *OrderStatus
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, T string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Tag *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Tm *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, TrailPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, TransactionType *TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, TriggerPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, UserID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type OrderUpdate, Validity *Validity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Payload []Field
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams, AlertType GttAlertType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams, AlertValidity GttValidity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams, DisclosedQuantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams, Exchange Exchange
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams, OrderType OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams, Price Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams, Product Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams, Quantity int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams, Tag string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams, Tradingsymbol string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams, TransactionType TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams, TriggerPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams, TriggerValue Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceGttParams, Validity Validity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOcoParams struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOcoParams, AlertValidity GttValidity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOcoParams, Exchange Exchange
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOcoParams, Product Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOcoParams, Quantity int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOcoParams, StopLoss OcoLeg
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOcoParams, Tag string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOcoParams, Target OcoLeg
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOcoParams, Tradingsymbol string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOcoParams, TransactionType TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOcoParams, Validity Validity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, AlgoID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, Amo bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, BookLossPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, BookProfitPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, DisclosedQuantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, Exchange Exchange
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, MarketProtection Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, OrderType OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, Price Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, Product Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, Quantity int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, Tag string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, Tradingsymbol string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, TrailPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, TransactionType TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, TriggerPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceOrderParams, Validity Validity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, AlgoID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, Amo bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, BookLossPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, BookProfitPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, DisclosedQuantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, Exchange Exchange
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, MarketProtection Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, MaxSliceQuantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, MaxSlices int
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, OrderType OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, Price Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, Product Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, Quantity int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, Tag string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, Tradingsymbol string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, TrailPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, TransactionType TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, TriggerPrice Price
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PlaceSlicedOrderParams, Validity Validity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, AccountID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Bep *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Cfbuyamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Cfbuyavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Cfbuyqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Cforgavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Cfsellamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Cfsellavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Cfsellqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Cname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Dayavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Daybuyamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Daybuyavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Daybuyqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Daysellamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Daysellavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Daysellqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Dname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Instname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, LastPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Mult *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, NetQuantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Netavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Netupldprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Openbuyamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Openbuyavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Openbuyqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Opensellamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Opensellavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Opensellqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Prcftr *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Product *Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, RealizedPnl *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, RequestTime *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, SPrdtAli *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, TickSize *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Totbuyamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Totbuyavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Totsellamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Totsellavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, Upldprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Position, UserID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionAck struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionAck, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionAck, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionAck, T string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionAck, UserID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, AccountID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Buyavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Cfbuyamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Cfbuyqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Cfsellamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Cfsellqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, ChildOrders []*RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Daybuyamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Daybuyqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Daysellamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Daysellqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, NetQuantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Openbuyamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Openbuyqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Opensellamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Opensellqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Product *Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, RealizedPnl *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Sellavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, T string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Totbuyamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Totbuyavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Totsellamt *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Totsellavgprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PositionUpdate, UserID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Price struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PriceBandError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type PriceBandError, embedded OrderRejectedError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Product string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ProductInfo struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ProductInfo, Exch []string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ProductInfo, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ProductInfo, Product *Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ProductInfo, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ProductInfo, SPrdtAli *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, AverageTradePrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bo1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bo2 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bo3 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bo4 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bo5 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bp1 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bp2 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bp3 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bp4 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bp5 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bq1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bq2 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bq3 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bq4 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Bq5 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Close *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Cname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, CutofAll *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, EDate *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Exd *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, FeedTime *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, High *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Instname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Isin *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Issuecap *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, LastPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Lc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Llpp *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Low *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Ltd *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Ltq *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Ltt *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Mult *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Nav *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Open *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, OpenInterest *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Optt *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, OrdMsg *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, PrcftrD *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, RequestTime *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, ScripBasePrc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Seg *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, So1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, So2 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, So3 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, So4 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, So5 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Sp1 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Sp2 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Sp3 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Sp4 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Sp5 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Sptprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Sq1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Sq2 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Sq3 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Sq4 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Sq5 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Strprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Symname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Tbq *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, TickSize *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Toi *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Tsq *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Uc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Ulpp *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, UndExch *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, UndTk *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Volume *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Wk52H *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Quote, Wk52L *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type RateLimitError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type RateLimitError, RetryAfter *time.Duration
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type RateLimitError, embedded APIError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type RateLimitMode string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type RawObject struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type RequestOptions struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type RequestOptions, ExpectList bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type RequestOptions, StateChanging bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type RequestTimeoutError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type RequestTimeoutError, embedded TransportError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type RequestValidationError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type RequestValidationError, Errors []FieldError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type RequestValidationError, embedded TradeSmartError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ResponseParseError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ResponseParseError, Body string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ResponseParseError, embedded TradeSmartError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripKey struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripKey, Exchange string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripKey, Token string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, Cname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, Dname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, Exd *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, Instname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, Nontrd *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, Optt *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, Seg *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, Symname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, TickSize *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ScripMatch, Weekly *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Secret struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Addbmrg *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Addsmrg *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Cname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Delmrg *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Delunt *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Dname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Elmbmrg *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Elmmrg *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Elmsmrg *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Exd *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Exeendd *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Exestrd *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Expmrg *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Exptime *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Frzqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, GpNd *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Gsmind *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Instname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Isin *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, IssueD *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, LastTrdD *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Lc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, ListingD *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, MktT *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Mult *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Nontrd *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Optt *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, OrdMsg *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Prcftr *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, PrcftrD *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Prcqqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Prcunt *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, RequestTime *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Seg *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Splbmrg *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Splsmrg *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Strprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Symname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Tenendd *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Tenmrg *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Tenstrd *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, TickSize *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Trdunt *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Uc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Varmrg *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SecurityInfo, Weekly *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ServerError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ServerError, embedded APIError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SlicedOrderResult struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SlicedOrderResult, Complete bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SlicedOrderResult, Error error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SlicedOrderResult, OrderIDs []string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SlicedOrderResult, PlacedQuantity int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SlicedOrderResult, RequestedQuantity int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SlicedOrderResult, SliceQuantities []int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SlicedOrderResult, UnsentQuantity int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamMessage interface
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamMessage, MessageType() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamMessage, unexported methods
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamOptions struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamOptions, Config *ClientConfig
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamOptions, Logger *slog.Logger
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamOptions, OnConnect()
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamOptions, OnDepth(StreamMessage)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamOptions, OnDisconnect()
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamOptions, OnError(error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamOptions, OnMessage(StreamMessage)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamOptions, OnOrderUpdate(*OrderUpdate)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamOptions, OnPosition(StreamMessage)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamOptions, OnReconnect()
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamOptions, OnStateChange(StreamState)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamOptions, OnTouchline(StreamMessage)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type StreamState string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SubscriptionLimitError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type SubscriptionLimitError, embedded TradeSmartError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TimeInput struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, AverageTradePrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Bp1 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Bq1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Close *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Ft *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, High *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, LastPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Low *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Open *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, OpenInterest *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, OrdMsg *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, PercentChange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Poi *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Sp1 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Sq1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, T string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, TickSize *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Toi *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineAck, Volume *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, AverageTradePrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Bp1 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Bq1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Close *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Ft *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, High *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, LastPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Low *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Open *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, OpenInterest *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, OrdMsg *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, PercentChange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Poi *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Sp1 *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Sq1 *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, T string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, TickSize *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Toi *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TouchlineFeed, Volume *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, AccountID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, AveragePrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, CstFrm *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, ExchTm *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, ExchangeOrderID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, FilledQuantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Flid *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Flprc *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Flqty *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Fltm *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Mult *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Norentm *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, OrderID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, OrderType *OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Ordersource *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Price *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Product *Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Quantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, SPrdtAli *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, SnoNumber *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Snoordt *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Tag *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, TickSize *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, TransactionType *TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, UserID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Trade, Validity *Validity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TradeSmart struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TradeSmartError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TradeSmartError, Message string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TradeSmartStream struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TransactionType string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TransportError struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TransportError, embedded TradeSmartError
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, AccountID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, AlertID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, AlertType *GttAlertType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, AlertValidity *GttValidity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, EmailFlag *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, Exchange *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, LotSize *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, Norentm *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, OcoFirst *OcoLegRow
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, OcoSecond *OcoLegRow
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, OcoTriggers []OcoTrigger
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, OrderType *OrderType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, Ordersource *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, Price *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, PricePrecision *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, Product *Product
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, PushFlag *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, Quantity *int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, SPrdtAli *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, SmsFlag *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, Tag *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, Token *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, Tradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, TransactionType *TransactionType
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, TriggerPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, TriggerValue *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type TriggeredGtt, Validity *Validity
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UnknownMessage struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UnknownMessage, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UnknownMessage, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UnknownMessage, T string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UnsubscribeAck struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UnsubscribeAck, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UnsubscribeAck, K *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UnsubscribeAck, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UnsubscribeAck, T string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, AccessType []string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, AccountID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, Brkname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, Brnchid *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, Email *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, Exarr []string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, Extra *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, MNum *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, Orarr []string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, Prarr []ProductInfo
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, Raw *RawObject
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, RequestTime *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, Stat *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, Uname *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, Uprev *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type UserDetails, UserID *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Validity string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, var IST = time.FixedZone("IST", 19800)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, const BuildupLongBuildup Buildup = "long_buildup"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, const BuildupLongUnwinding Buildup = "long_unwinding"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, const BuildupNeutral Buildup = "neutral"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, const BuildupShortBuildup Buildup = "short_buildup"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, const BuildupShortCovering Buildup = "short_covering"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, func BuildupFromSnapshot(snapshot map[string]string) BuildupReading
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, func ClassifyBuildup(priceChange, oiChange *decimal.Decimal) Buildup
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, func ClassifyBuildupFloat(priceChange, oiChange *float64) Buildup
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, func MaxPainOf(s *OptionChainSnapshot) *MaxPain
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, func PCR(s *OptionChainSnapshot, by string) (*decimal.Decimal, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, method (s *OptionChainSnapshot) MaxPain() *MaxPain
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, method (s *OptionChainSnapshot) PCR(by string) (*decimal.Decimal, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type Buildup string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type BuildupReading struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type BuildupReading, Basis string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type BuildupReading, OIChange *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type BuildupReading, PriceChange *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type BuildupReading, State Buildup
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type ChainRow struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type ChainRow, Ask *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type ChainRow, Bid *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type ChainRow, Close *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type ChainRow, LastPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type ChainRow, OpenInterest *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type ChainRow, OptionType string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type ChainRow, PreviousOpenInterest *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type ChainRow, Strike decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type ChainRow, Token string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type ChainRow, Tradingsymbol string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type ChainRow, UpdatedAt *time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type ChainRow, Volume *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type MaxPain struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type MaxPain, Payouts []Payout
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type MaxPain, Strike decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type OptionChainSnapshot struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type OptionChainSnapshot, Exchange string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type OptionChainSnapshot, FetchedAt time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type OptionChainSnapshot, Missing []string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type OptionChainSnapshot, Rows []ChainRow
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type OptionChainSnapshot, Tradingsymbol string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type Payout struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type Payout, Amount decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, type Payout, Strike decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/analytics, var ErrInvalidInput = errors.New("analytics: invalid input")
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, const DefaultDividendYield = 0.0
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, const DefaultRate = 0.065
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, const MinYears = 1.0 / (365 * 24 * 60)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, const NearExpiryYears = 30.0 / (365 * 24 * 60)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, func Black76(forward, strike, years, rate, volatility float64, optionType string) (Greeks, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, func BlackScholes(spot, strike, years, rate, volatility float64, optionType string, dividendYield float64) (Greeks, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, func GreeksFromPrice(optionPrice, underlying *float64, strike, years, rate float64, optionType string, opts *FromPriceOptions) (Greeks, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, func ImpliedVolatility(optionPrice, underlying, strike, years, rate float64, optionType string, opts *IVOptions) (*float64, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type FromPriceOptions struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type FromPriceOptions, DividendYield float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type FromPriceOptions, Model string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type FromPriceOptions, TickSize float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type Greeks struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type Greeks, Delta *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type Greeks, Gamma *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type Greeks, IV *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type Greeks, Price *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type Greeks, Rho *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type Greeks, Status string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type Greeks, Theta *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type Greeks, Vega *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type Greeks, YearsToExpiry float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type IVOptions struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type IVOptions, DividendYield float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type IVOptions, Model string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, CalculatedAt time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, Delta *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, DividendYield float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, Expiry time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, Forward *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, Gamma *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, IV *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, Model string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, OptionPrice *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, OptionTradingsymbol string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, Price *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, Rate float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, Rho *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, SameExpiryFuture *bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, Status string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, Theta *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, UnderlyingPrice *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, UnderlyingTradingsymbol *string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, Vega *float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, type OptionGreeks, YearsToExpiry float64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/greeks, var ErrInvalidInput = errors.New("greeks: invalid input")
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, func DrillBadBody() Drill
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, func DrillConnectError() Drill
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, func DrillRateLimit(retryAfter *time.Duration) Drill
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, func DrillReject(message string) Drill
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, func DrillServerError(status int, json bool) Drill
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, func DrillSessionExpired() Drill
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, func DrillTimeoutAfterSend() Drill
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, func NewOfflineBroker(clientID string) (*OfflineBroker, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, func NewOfflineBrokerForTest(t testing.TB, clientID string) *OfflineBroker
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) Accept(orderID string) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) AddInstrument(in Instrument) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) Cancel(orderID string) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) Client(cfg *tradesmart.ClientConfig) (*tradesmart.TradeSmart, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) ClientID() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) Close() error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) Config() *tradesmart.ClientConfig
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) DefaultPlace() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) DefaultRejectMessage() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) DropStream()
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) FailNext(endpoint string, d Drill) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) Fill(orderID string, price decimal.Decimal, quantity int64) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) InstrumentsDir() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) Orders() []OfflineOrder
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) RefuseStreamLogin()
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) Reject(orderID, message string) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) Requests() []OfflineRequest
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) ResumeStream()
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) SetCandles(exchange, token string, candles []map[string]any) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) SetDefaultPlace(v string) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) SetDefaultRejectMessage(v string) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) SetFunds(wire map[string]any) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) SetHoldings(rows []map[string]any) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) SetPositions(rows []map[string]any) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) SetQuote(exchange, token string, fields map[string]any) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) SetReply(endpoint string, body any) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) SetUser(wire map[string]any) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) SilenceStream()
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) Stream(opts *tradesmart.StreamOptions) (*tradesmart.TradeSmartStream, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) Tick(exchange, token string, fields map[string]any) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) Token() string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) Trigger(orderID string) error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, method (b *OfflineBroker) TriggerGtt(alertID string) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type Drill struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type Instrument struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type Instrument, Exchange string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type Instrument, Expiry time.Time
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type Instrument, Kind string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type Instrument, LotSize int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type Instrument, OptionType string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type Instrument, Strike *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type Instrument, Symbol string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type Instrument, TickSize string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type Instrument, Token string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type Instrument, Underlying string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type Instrument, WireExtra map[string]string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineBroker struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, AveragePrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, Exchange string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, FilledQuantity int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, History []map[string]any
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, ID string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, OrderType string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, Payload map[string]any
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, Price *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, Product string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, Quantity int64
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, RejectReason string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, Side string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, Status string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, Symbol string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineOrder, TriggerPrice *decimal.Decimal
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineRequest struct
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineRequest, Endpoint string
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, type OfflineRequest, Payload map[string]any
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2/tradesmarttest, var ErrInvalidInput = errors.New("tradesmarttest: invalid input")

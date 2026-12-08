@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # The Go module at the repository root (go.mod). The SDK has exactly two dependencies
+  # (github.com/shopspring/decimal and github.com/coder/websocket), and a test fails on any other
+  # require; a proposed update changes what every user builds with, so review it as a release
+  # change and run the gates (go.sum must stay verified: `go mod verify`).
+  - package-ecosystem: gomod
+    directory: "/"
+    schedule:
+      interval: weekly
+  # The Go base images of the Dockerfile (pinned by exact patch tag and digest, so digest updates
+  # are proposed too). Each stage is one Go line (1.26 is the floor, 1.27 the newest), so only
+  # in-line updates are proposed, never a move to another minor version.
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: golang
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  # The SHA-pinned actions of .github/workflows/go-ci.yml and go-release.yml (the `# vX.Y.Z`
+  # comments follow).
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

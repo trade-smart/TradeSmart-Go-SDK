@@ -1,0 +1,204 @@
+name: Go release
+
+# A Go release is the tag itself: pushing the tag "vX.Y.Z" to this repository is the release, and
+# nothing is uploaded. The Go module proxy and the checksum database record the module's contents the
+# first time anyone asks for that version and keep that record forever, so a release tag is never
+# moved or deleted (a tag ruleset protects v* tags); a broken release is fixed by a new version whose
+# go.mod retracts the broken one. The full gate list therefore runs in Go CI on the exact commit
+# before it is tagged; this workflow runs on the tag: the tag job refuses a tag whose release text is
+# not ready (scripts/releasecheck.sh: tradesmart.Version, a dated CHANGELOG heading, no "unreleased"
+# in the README), that differs from tradesmart.Version (and any prerelease) or that no longer points
+# at this run's commit; the verify
+# jobs run the gates again on the tag (the Docker gates on Linux for Go 1.27 and 1.26 from an empty
+# module cache, with govulncheck, the module check and gorelease; the race tests on Windows, with the
+# Windows-only tests by name, and on macOS). The release job waits for a reviewer to approve the
+# "go-release" environment (the one human step) and creates the GitHub Release for the tag; the announce
+# job then asks proxy.golang.org for the version, so pkg.go.dev lists it. No secret is used anywhere:
+# only the release job's token can write to the repository, to create the Release. Nothing
+# runs outside the Go SDK's own repository.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v2.2.0"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-go
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  GOTOOLCHAIN: local
+  GOTELEMETRY: "off"
+
+jobs:
+  tag:
+    if: github.repository == 'trade-smart/TradeSmart-Go-SDK'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      # The release text first (the run book's step 1 ran it before the tag; this is the backstop):
+      # tradesmart.Version, a dated CHANGELOG heading and a README that no longer says "unreleased".
+      # The module zip of a version, which pkg.go.dev shows, is fixed forever, so a tag whose text is
+      # not ready fails here, before any other step and before a Release exists.
+      - name: Check the release text for the tag's version
+        run: sh scripts/releasecheck.sh "${TAG#v}"
+      # A manual run must start from the tag itself (Run workflow -> Use workflow from: the tag), so
+      # this workflow file is the tag's own. Every job checks out this run's commit (github.sha); a
+      # tag that now points elsewhere is refused. A checkout of a SHA fetches no tag, so the step
+      # fetches the tag explicitly before resolving it.
+      - name: Check the run starts from the tag and the tag matches tradesmart.Version
+        run: |
+          if [ "$GITHUB_REF" != "refs/tags/$TAG" ]; then
+            echo "::error::This run starts from $GITHUB_REF; start it from refs/tags/$TAG"
+            exit 1
+          fi
+          git fetch --depth=1 --no-tags origin "refs/tags/$TAG:refs/tags/$TAG"
+          tagged=$(git rev-parse "refs/tags/$TAG^{commit}")
+          if [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "::error::Tag $TAG points at $tagged, not at this run's commit $GITHUB_SHA"
+            exit 1
+          fi
+          version=$(sed -n 's/^const Version = "\(.*\)"$/\1/p' version.go)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match tradesmart.Version $version"
+            exit 1
+          fi
+          case "$version" in *-*)
+            echo "::error::$version is a prerelease: this workflow releases versions only"
+            exit 1
+          esac
+          major=${version%%.*}
+          if ! grep -qx "module github.com/trade-smart/TradeSmart-Go-SDK/v$major" go.mod; then
+            echo "::error::go.mod's module path does not end in /v$major"
+            exit 1
+          fi
+
+  verify:
+    needs: tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE_PROJECT_NAME: tradesmart-go-release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0 # the earlier release tags, for gorelease's base
+      # The Docker gates, as go-ci.yml runs them, from an empty module cache (no cache restored).
+      - run: docker compose build deps dev go126
+      - run: docker compose run --rm deps
+      - run: docker compose run --rm dev sh -c "gofmt -l . | (! grep .) && go vet ./... && golangci-lint run"
+      - run: docker compose run --rm dev go test -race -shuffle=on -coverprofile=coverage.out ./...
+      - run: docker compose run --rm dev sh scripts/coverfloor.sh
+      - run: docker compose run --rm dev sh scripts/crosscompile.sh
+      - run: docker compose run --rm dev go vet -tags livedriver ./...
+      - run: docker compose run --rm dev go test -race -tags livedriver ./...
+      - run: docker compose run --rm go126 go test -race ./...
+      # Known vulnerabilities, the module check and the API compatibility report against the newest
+      # earlier v2 release tag (none for the first release: -base=none).
+      - name: govulncheck, the module check and gorelease
+        run: |
+          base=$(git tag --list 'v2.*' --sort=-v:refname | grep -vx "$TAG" | grep -v -- '-' | head -n 1)
+          docker compose run --rm -e TAG -e BASE="${base:-none}" deps sh -c \
+            'govulncheck ./... && go mod tidy -diff && go mod verify && gorelease -base="$BASE" -version="$TAG"'
+
+  verify-runners:
+    needs: tag
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    env:
+      GOFLAGS: -mod=readonly
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.4"
+          cache: false
+      - run: go mod verify
+      # The Windows-only tests by name, as in go-ci.yml: a skip, a missing test or a failure fails.
+      - if: runner.os == 'Windows'
+        shell: bash
+        env:
+          WINDOWS_TESTS: >-
+            TestWindowsTokenFileGrantsOnlyTheCurrentUserWhateverThePlatform
+            TestWindowsTokenFileGrantsOnlyTheCurrentUser
+            TestWindowsTempFileIsOwnerOnlyFromItsCreation
+            TestWindowsTempFileNamesDoNotCollide
+            TestKeyFileWindowsGrantsOnlyTheCurrentUserWhateverThePlatform
+            TestWriteFileAtomicReplacesAFileAReaderHoldsOpen
+            TestCliABusyPortFallsBackToThePaste
+        run: |
+          pattern="^($(echo $WINDOWS_TESTS | tr ' ' '|'))\$"
+          go test -race -count=1 -v -run "$pattern" . 2>&1 | tee windows-tests.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then exit "$status"; fi
+          if grep -q -- '--- SKIP' windows-tests.log; then
+            echo "::error::a Windows-only test was skipped"
+            exit 1
+          fi
+          for name in $WINDOWS_TESTS; do
+            if ! grep -q -- "--- PASS: $name (" windows-tests.log; then
+              echo "::error::$name did not run and pass"
+              exit 1
+            fi
+          done
+      - run: go test -race ./...
+
+  # Behind the "go-release" environment (required reviewer, deployments limited to v* tags): the only job
+  # that can write to the repository, and its one step uses no action and checks out, builds and installs
+  # nothing. It creates the GitHub Release for the tag, refusing one that already exists.
+  release:
+    needs: [tag, verify, verify-runners]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: go-release
+    permissions:
+      contents: write
+    steps:
+      - name: Create the GitHub Release for the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::error::A GitHub Release $TAG already exists"
+            exit 1
+          fi
+          gh release create "$TAG" --verify-tag --title "$TAG" \
+            --notes "TradeSmart SDK for Go $TAG. Changes: CHANGELOG.md. Install: go get github.com/trade-smart/TradeSmart-Go-SDK/v2@$TAG"
+
+  # Asks the Go module proxy for the version, which records it for good and lets pkg.go.dev list it. A
+  # job of its own with a read-only token: when the request fails, re-run this job alone (the Release
+  # exists already; asking the proxy again changes nothing).
+  announce:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.4"
+          cache: false
+      - name: Ask the Go module proxy for the version
+        run: GOPROXY=https://proxy.golang.org go list -m "github.com/trade-smart/TradeSmart-Go-SDK/v2@$TAG"

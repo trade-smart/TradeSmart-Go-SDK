@@ -1,0 +1,12 @@
+# TradeSmart API: shared documentation
+
+Background that does not depend on the programming language.
+
+| Page | What is in it |
+|---|---|
+| [API access and login](api-access.md) | Getting API access on the TradeSmart web platform (App Key, Secret Key, Redirect URL, static IP), the OAuth login flow and checksum, token lifetime, security rules |
+
+The Go SDK's own guide: [user guide](guide/README.md) and
+[reference](guide/reference.md).
+
+The official API documentation is at <https://apidocs.tradesmartonline.in/v2/>.

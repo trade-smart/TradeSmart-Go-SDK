@@ -1,0 +1,33 @@
+{
+  "description": "Text redaction (contract section 13): each case's input, redacted, is its expected text. Run by the SDK's redaction (redact_test.go) and by the offline broker's copy (tradesmarttest/redact_test.go), so the two cannot drift. Synthetic values only.",
+  "cases": [
+    {"name": "authorization_header", "input": "Authorization: Bearer eyJhbGciOi.payload.sig", "expected": "Authorization: Bearer ***"},
+    {"name": "bearer_any_case_after_a_tab", "input": "header bearer\tabc123 end", "expected": "header Bearer *** end"},
+    {"name": "bearer_after_a_no_break_space", "input": "Bearer\u00a0abc123", "expected": "Bearer ***"},
+    {"name": "token_in_the_jdata_body", "input": "jData={\"uid\":\"AB1\",\"susertoken\":\"abc123\"}", "expected": "jData={\"uid\":\"AB1\",\"susertoken\":\"***\"}"},
+    {"name": "token_in_a_form_body", "input": "jKey=x&jData={\"susertoken\":\"abc123\"}", "expected": "jKey=x&jData={\"susertoken\":\"***\"}"},
+    {"name": "key_in_upper_case_with_spaces", "input": "{\"SUSERTOKEN\" : \"abc123\"}", "expected": "{\"SUSERTOKEN\" : \"***\"}"},
+    {"name": "single_quoted_key", "input": "{'access_token': 'abc123', 'x': 1}", "expected": "{'access_token': '***', 'x': 1}"},
+    {"name": "key_value_pair", "input": "susertoken=abc123&uid=AB1", "expected": "susertoken=***&uid=AB1"},
+    {"name": "checksum_and_code_in_json", "input": "{\"checksum\":\"9f86d081884c7d65\",\"code\":\"c1\"}", "expected": "{\"checksum\":\"***\",\"code\":\"***\"}"},
+    {"name": "checksum_pair", "input": "checksum=9f86d081884c7d65", "expected": "checksum=***"},
+    {"name": "auth_code_in_a_request_line", "input": "GET /callback?code=AUTH123&state=s1 HTTP/1.1", "expected": "GET /callback?code=***&state=s1 HTTP/1.1"},
+    {"name": "auth_code_in_upper_case", "input": "https://example.test/cb?state=s1&CODE=AUTH123", "expected": "https://example.test/cb?state=s1&CODE=***"},
+    {"name": "secret_key_and_app_key_pairs", "input": "secret_key=S3cr3tValue app_key=K1", "expected": "secret_key=*** app_key=***"},
+    {"name": "secret_key_in_json", "input": "{\"secret_key\": \"S3cr3tValue\"}", "expected": "{\"secret_key\": \"***\"}"},
+    {"name": "other_keys_of_the_list", "input": "{\"refresh_token\":\"r1\",\"accessToken\":\"a1\",\"password\":\"p1\"}", "expected": "{\"refresh_token\":\"***\",\"accessToken\":\"***\",\"password\":\"***\"}"},
+    {"name": "authorization_pair", "input": "authorization=abc", "expected": "authorization=***"},
+    {"name": "number_value", "input": "{\"code\": 12345, \"x\": 1}", "expected": "{\"code\": ***, \"x\": 1}"},
+    {"name": "escaped_quote_in_the_value", "input": "{\"password\": \"it's \\\"quoted\\\"\", \"x\": 1}", "expected": "{\"password\": \"***\", \"x\": 1}"},
+    {"name": "missing_closing_quote", "input": "{\"susertoken\": \"abc123", "expected": "{\"susertoken\": \"***"},
+    {"name": "key_at_the_end_without_a_value", "input": "{\"code\":", "expected": "{\"code\":"},
+    {"name": "key_without_a_value_then_a_secret", "input": "{\"code\": , \"password\":\"p1\"}", "expected": "{\"code\": , \"password\":\"***\"}"},
+    {"name": "order_log_line_unchanged", "input": "PlaceOrder accepted order_id=26113000000123 in 41 ms", "expected": "PlaceOrder accepted order_id=26113000000123 in 41 ms"},
+    {"name": "gtt_log_line_unchanged", "input": "PlaceGTTOrder accepted al_id=26111200000010 in 41 ms", "expected": "PlaceGTTOrder accepted al_id=26111200000010 in 41 ms"},
+    {"name": "reply_without_secrets_unchanged", "input": "{\"stat\":\"Ok\",\"norenordno\":\"26113000000123\",\"prc\":\"101.10\"}", "expected": "{\"stat\":\"Ok\",\"norenordno\":\"26113000000123\",\"prc\":\"101.10\"}"},
+    {"name": "words_containing_code_unchanged", "input": "zipcode=560001 decode=1 barcode: x", "expected": "zipcode=560001 decode=1 barcode: x"},
+    {"name": "bearer_alone_unchanged", "input": "Bearer", "expected": "Bearer"},
+    {"name": "empty_text_unchanged", "input": "", "expected": ""},
+    {"name": "secret_words_in_prose_unchanged", "input": "the code is in the docs; checksum mismatch", "expected": "the code is in the docs; checksum mismatch"}
+  ]
+}

@@ -1,0 +1,267 @@
+name: Go CI
+
+# The Go SDK's checks, in its public repository, where the module sits at the root (the monorepo's
+# Go folder is exported flattened). Linux runs the Docker gates a developer runs (compose.yaml): the
+# `deps` service fills the module cache volume and checks it against go.sum, then the test services
+# run without a network on Go 1.27 (`dev`: format, vet, lint, the race tests with coverage and the
+# coverage floor, the Windows and macOS cross-compile, the live suite's and the live-order driver's
+# builds and offline tests) and on Go 1.26, the floor (`go126`); `deps` also runs govulncheck and
+# the module check. Windows and macOS run the race tests on the runner with Go 1.27, on every push
+# and pull request (the repository is public: macOS minutes are free); Windows first runs, by name,
+# the tests that only Windows can run (the owner-only access list of the token and saved-keys files,
+# a replace of a file a reader holds open, the login callback on a busy port) and fails when one of
+# them is skipped or missing, then lints with the deliberate unsafe system calls of the Windows code
+# in view. A Linux arm64 runner runs the Greeks and conformance tests natively (scripts/arm64greeks.sh:
+# arm64 fuses a multiply and an add, amd64 never does). The runner jobs use the Dockerfile's exact Go
+# patch and no setup-go cache. Every Monday (and by hand) the govulncheck job looks for advisories
+# published since the last push, in the dependencies and in Go's standard library; on the schedule only
+# that job runs. Each job stops after 30 minutes. Nothing here sets a live-test variable or a credential:
+# CI runs the offline suite only.
+on:
+  pull_request:
+    paths:
+      - "**/*.go"
+      - "go.mod"
+      - "go.sum"
+      - "specifications/**"
+      - "docs/**"
+      - "*.md" # README (its Go blocks are type-checked), CONTRIBUTING, CHANGELOG, SECURITY
+      - "api/**"
+      - "testdata/**"
+      - "scripts/**"
+      - "compose.yaml"
+      - "Dockerfile"
+      - ".golangci.yml"
+      - ".github/**"
+  push:
+    branches: [main]
+    tags: ["v*"] # a release tag runs every job (path filters do not apply to tags)
+    paths:
+      - "**/*.go"
+      - "go.mod"
+      - "go.sum"
+      - "specifications/**"
+      - "docs/**"
+      - "*.md" # README (its Go blocks are type-checked), CONTRIBUTING, CHANGELOG, SECURITY
+      - "api/**"
+      - "testdata/**"
+      - "scripts/**"
+      - "compose.yaml"
+      - "Dockerfile"
+      - ".golangci.yml"
+      - ".github/**"
+  schedule:
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC: govulncheck only, on the default branch
+  workflow_dispatch: # manual run from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: go-ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GOTOOLCHAIN: local
+  GOTELEMETRY: "off"
+
+jobs:
+  docker:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [dev, go126]
+    env:
+      # One compose project name, so the volumes below are the ones the services mount.
+      COMPOSE_PROJECT_NAME: tradesmart-go
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The module and build caches are the compose project's named volumes (tradesmart-go_gomod and
+      # tradesmart-go_gocache). CI creates them first as bind mounts of two runner folders, which
+      # actions/cache restores here and saves after the job, so `deps` downloads only what the cached
+      # copy lacks; `deps` then checks every module against go.sum (go mod verify).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gomod-docker
+            ~/.gocache-docker
+          key: go-docker-${{ matrix.service }}-${{ hashFiles('go.sum', 'Dockerfile', 'compose.yaml') }}
+          restore-keys: go-docker-${{ matrix.service }}-
+      - run: |
+          mkdir -p "$HOME/.gomod-docker" "$HOME/.gocache-docker"
+          docker volume create --driver local --opt type=none --opt o=bind --opt device="$HOME/.gomod-docker" tradesmart-go_gomod
+          docker volume create --driver local --opt type=none --opt o=bind --opt device="$HOME/.gocache-docker" tradesmart-go_gocache
+      - run: docker compose build deps ${{ matrix.service }}
+      # The only build service with a network: go mod download && go mod verify.
+      - run: docker compose run --rm deps
+      - if: matrix.service == 'dev'
+        run: docker compose run --rm dev sh -c "gofmt -l . | (! grep .) && go vet ./... && golangci-lint run"
+      - if: matrix.service == 'dev'
+        run: docker compose run --rm dev go test -race -shuffle=on -coverprofile=coverage.out ./...
+      - if: matrix.service == 'dev'
+        run: docker compose run --rm dev sh scripts/coverfloor.sh
+      - if: matrix.service == 'dev'
+        run: docker compose run --rm dev sh scripts/crosscompile.sh # windows/amd64 and darwin/arm64
+      - if: matrix.service == 'dev'
+        run: docker compose run --rm dev go vet -tags livedriver ./...
+      - if: matrix.service == 'dev'
+        run: docker compose run --rm dev go test -race -tags livedriver ./... # the driver's offline tests
+      - if: matrix.service == 'dev'
+        run: docker compose run --rm dev go vet -tags live ./tests/live/... # the live suite builds; nothing live runs
+      - if: matrix.service == 'dev'
+        run: docker compose run --rm dev golangci-lint run --build-tags live ./tests/live/...
+      # Known vulnerabilities (needs a network, so `deps`) and the module check: go.mod and go.sum tidy.
+      - if: matrix.service == 'dev'
+        run: docker compose run --rm deps sh -c "govulncheck ./... && go mod tidy -diff && go mod verify"
+      - if: matrix.service == 'go126'
+        run: docker compose run --rm go126 go test -race ./... # Go 1.26, the floor (go.mod's go line)
+
+  test:
+    if: github.event_name != 'schedule'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    name: test (${{ matrix.os }}, Go 1.27)
+    env:
+      GOFLAGS: -mod=readonly
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.4"
+          cache: false
+      # The runner's Go is the newest Go the Dockerfile pins (its `FROM golang:<version>@` lines): in this
+      # repository Dependabot may bump the Dockerfile alone, and this step then fails until go-version
+      # above follows. Bash on every runner, Windows included, and no `sort` (on Windows, bash may find
+      # Windows' own sort.exe first): the newest version is found by comparing X.Y.Z numbers in the shell.
+      - name: The runner's Go is the Dockerfile's
+        shell: bash
+        run: |
+          key() { major=${1%%.*}; rest=${1#*.}; minor=${rest%%.*}; patch=${rest#*.}; printf '%s' $((major * 1000000 + minor * 1000 + patch)); }
+          runner=$(go env GOVERSION | tr -d '\r')
+          runner=${runner#go}
+          pinned=
+          for version in $(sed -n 's/^FROM golang:\([0-9]*\.[0-9]*\.[0-9]*\)@.*/\1/p' Dockerfile); do
+            if [ -z "$pinned" ] || [ "$(key "$version")" -gt "$(key "$pinned")" ]; then
+              pinned=$version
+            fi
+          done
+          if [ -z "$pinned" ] || [ "$runner" != "$pinned" ]; then
+            printf '::error::the runner has Go %s, the Dockerfile pins Go %s: set go-version to it\n' "$runner" "$pinned"
+            exit 1
+          fi
+          printf 'Go %s, as the Dockerfile pins\n' "$runner"
+      - run: go version
+      - run: go mod verify
+      # The tests only Windows can run, first and by name: the owner-only access list of the token file
+      # and of the saved-keys file (skipped, or not built, elsewhere), the replace of a script master a
+      # reader holds open, and the login callback on a busy port. Each result is printed; a skip, a
+      # missing test or a failure fails the job, so this log proves they passed.
+      - if: runner.os == 'Windows'
+        shell: bash
+        env:
+          WINDOWS_TESTS: >-
+            TestWindowsTokenFileGrantsOnlyTheCurrentUserWhateverThePlatform
+            TestWindowsTokenFileGrantsOnlyTheCurrentUser
+            TestWindowsTempFileIsOwnerOnlyFromItsCreation
+            TestWindowsTempFileNamesDoNotCollide
+            TestKeyFileWindowsGrantsOnlyTheCurrentUserWhateverThePlatform
+            TestWriteFileAtomicReplacesAFileAReaderHoldsOpen
+            TestCliABusyPortFallsBackToThePaste
+        run: |
+          pattern="^($(echo $WINDOWS_TESTS | tr ' ' '|'))\$"
+          go test -race -count=1 -v -run "$pattern" . 2>&1 | tee windows-tests.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then exit "$status"; fi
+          if grep -q -- '--- SKIP' windows-tests.log; then
+            echo "::error::a Windows-only test was skipped"
+            exit 1
+          fi
+          for name in $WINDOWS_TESTS; do
+            if ! grep -q -- "--- PASS: $name (" windows-tests.log; then
+              echo "::error::$name did not run and pass"
+              exit 1
+            fi
+          done
+      # golangci-lint on Windows: the Windows-only files (the access list's system calls) are linted
+      # here, with their deliberate unsafe lines marked and explained (//nolint:gosec). The version is
+      # the one the Dockerfile pins.
+      - if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+          "$(go env GOPATH)/bin/golangci-lint" run
+      - run: go test -race ./...
+
+  # Linux arm64, natively. On arm64 the compiler fuses a multiply and an add into one FMA instruction
+  # (amd64 never does), and the Greeks' pinned boundary decisions depend on separately rounded products:
+  # scripts/arm64greeks.sh runs the greeks and analytics tests and the root package's conformance and
+  # derived-method tests built for linux/arm64 (the gate a developer runs under Docker's arm64 emulation).
+  arm64:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    name: arm64 Greeks (Linux arm64, Go 1.27)
+    env:
+      GOFLAGS: -mod=readonly
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.4"
+          cache: false
+      # The runner's Go is the newest Go the Dockerfile pins (its `FROM golang:<version>@` lines): in this
+      # repository Dependabot may bump the Dockerfile alone, and this step then fails until go-version
+      # above follows. Bash on every runner, Windows included, and no `sort` (on Windows, bash may find
+      # Windows' own sort.exe first): the newest version is found by comparing X.Y.Z numbers in the shell.
+      - name: The runner's Go is the Dockerfile's
+        shell: bash
+        run: |
+          key() { major=${1%%.*}; rest=${1#*.}; minor=${rest%%.*}; patch=${rest#*.}; printf '%s' $((major * 1000000 + minor * 1000 + patch)); }
+          runner=$(go env GOVERSION | tr -d '\r')
+          runner=${runner#go}
+          pinned=
+          for version in $(sed -n 's/^FROM golang:\([0-9]*\.[0-9]*\.[0-9]*\)@.*/\1/p' Dockerfile); do
+            if [ -z "$pinned" ] || [ "$(key "$version")" -gt "$(key "$pinned")" ]; then
+              pinned=$version
+            fi
+          done
+          if [ -z "$pinned" ] || [ "$runner" != "$pinned" ]; then
+            printf '::error::the runner has Go %s, the Dockerfile pins Go %s: set go-version to it\n' "$runner" "$pinned"
+            exit 1
+          fi
+          printf 'Go %s, as the Dockerfile pins\n' "$runner"
+      - run: go version
+      - run: go mod verify
+      - run: sh scripts/arm64greeks.sh
+
+  # Weekly and by hand: known vulnerabilities in the dependencies and the standard library, with the
+  # Dockerfile's pinned govulncheck and Go, from an empty module cache. A red scheduled run is the
+  # owner's alert that an advisory published since the last push affects this module. Two limits of
+  # GitHub's schedule: it pauses a public repository's scheduled workflows after 60 days without
+  # repository activity (re-enable the workflow in the Actions tab, or run it by hand), and it emails a
+  # failed scheduled run only to the account that last changed the cron line.
+  govulncheck:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE_PROJECT_NAME: tradesmart-go-vulncheck
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose build deps
+      - run: docker compose run --rm deps govulncheck ./...

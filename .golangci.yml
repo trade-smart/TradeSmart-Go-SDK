@@ -1,0 +1,104 @@
+# golangci-lint v2 (pinned in the Dockerfile). Run from sdk-go/:
+#   docker compose run --rm dev golangci-lint run
+version: "2"
+
+run:
+  tests: true
+
+linters:
+  default: none
+  enable:
+    - govet
+    - staticcheck
+    - errcheck
+    - gosec
+    - revive
+    - bodyclose
+    - contextcheck
+    - noctx
+    - forbidigo
+  settings:
+    revive:
+      rules:
+        # Every exported identifier is documented.
+        - name: exported
+        - name: package-comments
+        - name: var-naming
+        - name: error-return
+        - name: error-naming
+        - name: error-strings
+        - name: receiver-naming
+        - name: increment-decrement
+        - name: indent-error-flow
+        - name: errorf
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: unused-parameter
+    forbidigo:
+      analyze-types: true
+      forbid:
+        # Library code logs only through the client's *slog.Logger and never writes to the console.
+        - pattern: ^fmt\.Print.*$
+          msg: library code never prints; log through the client's *slog.Logger
+        - pattern: ^log\..*$
+          msg: library code never uses package log; log through the client's *slog.Logger
+        - pattern: ^os\.(Stdin|Stdout|Stderr|Exit)$
+          msg: library code never uses the console or ends the process (the command gets them from cmd/tradesmart)
+        - pattern: ^slog\.SetDefault$
+          msg: library code never changes the default logger
+        # A runtime failure is an error, never a panic.
+        - pattern: ^panic$
+          msg: return an error instead of panicking
+        # Prices, money and volumes are decimal.Decimal; a float conversion at the API edge needs a
+        # nolint comment with its reason.
+        - pattern: ^float(32|64)$
+          msg: use decimal.Decimal for prices, money and volumes
+  exclusions:
+    # Generated files (the "Code generated ... DO NOT EDIT." header) are not excluded here, so govet,
+    # staticcheck, errcheck, gosec and forbidigo (the float and panic rules) check the models too. revive
+    # still skips them on its own: the doc-comment and naming rules do not reach generated code (the
+    # generator writes the doc comments, and its initialism table gives the Go names).
+    generated: disable
+    rules:
+      # Tests, the generator and other scripts, and the example programs may print, panic and use floats.
+      - path: _test\.go$
+        linters: [forbidigo]
+      - path: ^scripts/
+        linters: [forbidigo]
+      - path: ^examples/
+        linters: [forbidigo]
+      # The tradesmart command hands the console and the exit code to RunCommand; nothing else may.
+      - path: ^cmd/tradesmart/main\.go$
+        linters: [forbidigo]
+        text: os\.(Stdin|Stdout|Stderr|Exit)
+      # The live-order driver and its offline twin (built only with the livedriver tag) take the protocol
+      # stream, stderr and the exit code the same way.
+      - path: ^tests/livedriver/(offline/)?main\.go$
+        linters: [forbidigo]
+        text: os\.(Stdin|Stdout|Stderr|Exit)
+      # The Greeks are floating-point maths by design.
+      - path: ^greeks/
+        linters: [forbidigo]
+        text: float(32|64)
+      # The cost-of-carry forward and year fractions (carry.go) and the prices OptionGreeks hands over
+      # (derived.go) are inputs of the Greeks, float64 by design.
+      - path: ^(carry|derived)\.go$
+        linters: [forbidigo]
+        text: float(32|64)
+      # The two main types and the base error are named after the product on purpose (tradesmart.TradeSmart,
+      # the contract's TradeSmartError); every other name keeps the stutter check.
+      - linters: [revive]
+        text: tradesmart\.TradeSmart(Stream|Error)? by other packages, and that stutters
+      # greeks.GreeksFromPrice is the contract's greeks_from_price, named the same in every SDK.
+      - path: ^greeks/
+        linters: [revive]
+        text: greeks\.GreeksFromPrice by other packages, and that stutters
+      # Tests read files and folders the test itself names.
+      - path: _test\.go$
+        linters: [gosec]
+        text: G304
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
