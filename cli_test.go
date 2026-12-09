@@ -460,6 +460,34 @@ func TestCliCancelledAtAPromptExitsOne(t *testing.T) {
 	r.wantErr("Cancelled.")
 }
 
+// ctrlCConsole is stdin as a Windows console sees Ctrl-C: the pending read ends at once with no input (Go
+// reports io.EOF), and the interrupt reaches the program a moment later, from another thread.
+type ctrlCConsole struct {
+	pressed <-chan struct{}
+}
+
+func (c ctrlCConsole) Read([]byte) (int, error) {
+	<-c.pressed
+	return 0, io.EOF
+}
+
+// TestCliCtrlCAtAKeyPromptOnAConsoleIsCancelled: a Ctrl-C at the App key prompt is "Cancelled." with exit
+// code 1, not a missing key, even though the console's read ends before the interrupt arrives.
+func TestCliCtrlCAtAKeyPromptOnAConsoleIsCancelled(t *testing.T) {
+	r := newCLIRunner(t, "")
+	pressed := make(chan struct{})
+	r.io.stdin = ctrlCConsole{pressed: pressed}
+	ctx, cancel := context.WithCancel(context.Background())
+	go func() {
+		time.Sleep(50 * time.Millisecond)
+		close(pressed)
+		time.Sleep(20 * time.Millisecond)
+		cancel()
+	}()
+	r.wantExit(r.runCtx(ctx, "login", "--no-browser", "--client-id", "C1"), cliExitFailed)
+	r.wantErr("Cancelled.")
+}
+
 // ---- host platform ----
 
 // TestCliWritesWithTheHostPlatform: the command writes the token and the keys through the host's rules (on

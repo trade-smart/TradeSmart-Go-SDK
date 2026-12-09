@@ -7,11 +7,16 @@ import (
 	"io"
 	"os"
 	"strings"
+	"time"
 )
 
 // The prompts of the login command: one line of stdin each, ended by the cancellation of the command's
 // context. A key is asked for without echo when stdin is a terminal (echoOff, per platform, with the
 // standard library's syscall package only); otherwise the line is read after one warning that it may show.
+
+// cancelGrace is how long a prompt whose input ended waits for a cancellation that may still be on its way
+// (Ctrl-C on a Windows console) before it reports the end of the input.
+const cancelGrace = 300 * time.Millisecond
 
 // lineResult is one read of stdin.
 type lineResult struct {
@@ -52,6 +57,15 @@ func (l *lineReader) read(ctx context.Context) (string, error) {
 	case res := <-l.pending:
 		l.pending = nil
 		if res.err != nil && res.line == "" {
+			// On a Windows console Ctrl-C ends the pending read with no input before the interrupt arrives
+			// (from another thread): an interrupt that follows within cancelGrace is the cancellation.
+			grace := time.NewTimer(cancelGrace)
+			defer grace.Stop()
+			select {
+			case <-ctx.Done():
+				return "", errCLICancelled
+			case <-grace.C:
+			}
 			return "", io.EOF // the end of the input, or a stdin that cannot be read
 		}
 		return strings.TrimRight(res.line, "\r\n"), nil

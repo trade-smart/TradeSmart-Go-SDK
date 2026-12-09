@@ -4,7 +4,7 @@ All notable changes to the TradeSmart SDK for Go (module `github.com/trade-smart
 are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
-## [2.2.0] — 2026-12-08
+## [2.2.0] — 2026-12-09
 
 **TradeSmart SDK behaviour 2.0 — full.** The first release of the Go SDK. Every item of the shared
 behaviour contract is implemented, the recommended ones (option Greeks, analytics, the login command)
