@@ -18,7 +18,7 @@ func TestReadTokenFileRefusesAFileOfAnotherUser(t *testing.T) {
 	if err := os.Chown(path, os.Geteuid()+1, -1); err != nil {
 		t.Skipf("cannot give the file to another user here (needs root): %v", err)
 	}
-	login, err := readTokenFile(path, time.Now(), platformPosix)
+	login, err := readTokenFile(path, time.Now(), platformPosix, EnvironmentProduction)
 	var ce *ConfigurationError
 	if !errors.As(err, &ce) || login != nil || !strings.Contains(err.Error(), "is owned by another user") {
 		t.Fatalf("readTokenFile = %+v, %v; want the other-user error", login, err)
@@ -32,7 +32,7 @@ func TestReadTokenFileRefusesAFIFOWithoutWaiting(t *testing.T) {
 	}
 	done := make(chan error, 1)
 	go func() {
-		_, err := readTokenFile(path, time.Now(), platformPosix)
+		_, err := readTokenFile(path, time.Now(), platformPosix, EnvironmentProduction)
 		done <- err
 	}()
 	select {

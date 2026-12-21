@@ -6,9 +6,10 @@ TradeSmart's official Go client for the [TradeSmart API V2](https://apidocs.trad
 for Go 1.26 or newer on Linux, macOS and Windows. Log in once a day, read your account, find
 instruments, place and manage orders, and stream live prices and order updates.
 
-> **Version 2.2.0.** Trading involves real money: read the
+> **Version 2.3.0.** Trading involves real money: read the
 > [Orders guide](https://github.com/trade-smart/TradeSmart-Go-SDK/blob/main/docs/guide/orders.md)
-> before sending anything that changes state.
+> before sending anything that changes state, and try your program in the
+> [sandbox](https://github.com/trade-smart/TradeSmart-Go-SDK/blob/main/docs/guide/sandbox.md) first.
 
 ## What you get
 
@@ -26,6 +27,9 @@ instruments, place and manage orders, and stream live prices and order updates.
 - **Exact numbers:** prices and money are `decimal.Decimal`, never `float64`.
 - **Offline testing:** `tradesmarttest.NewOfflineBrokerForTest(t, "")` runs your strategy against a
   local fake broker, with no account or network.
+- **The sandbox:** one switch (`ClientConfig.Environment = tradesmart.EnvironmentSandbox` or
+  `TRADESMART_ENVIRONMENT=sandbox`) runs the same program against TradeSmart's test environment, with
+  its own login (`login --sandbox`), files and variables.
 
 ## New to TradeSmart? Start trading from code in three steps
 
@@ -62,7 +66,7 @@ go install github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@latest
 tradesmart login
 ```
 
-or, without installing, `go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.2.0 login`.
+or, without installing, `go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.3.0 login`.
 
 Then, in your program (*illustrative*: inside a function that returns an `error`):
 
@@ -102,6 +106,7 @@ API access, install, login, and a first order placed, checked, modified and canc
 | [Contexts, goroutines and shutdown](https://github.com/trade-smart/TradeSmart-Go-SDK/blob/main/docs/guide/contexts-goroutines-and-shutdown.md) | Cancellation, deadlines, graceful shutdown, several accounts in one process |
 | [The login command](https://github.com/trade-smart/TradeSmart-Go-SDK/blob/main/docs/guide/login.md) | `tradesmart login`, `token-path`, `logout`, the saved token and keys |
 | [Testing your code](https://github.com/trade-smart/TradeSmart-Go-SDK/blob/main/docs/guide/testing.md) | The offline broker: fills, rejections, lost replies, dropped streams |
+| [The sandbox](https://github.com/trade-smart/TradeSmart-Go-SDK/blob/main/docs/guide/sandbox.md) | TradeSmart's test environment: get access, log in with `--sandbox`, switch your code, go live |
 | [Reference](https://github.com/trade-smart/TradeSmart-Go-SDK/blob/main/docs/guide/reference.md) | Every method, type and error in one page |
 | [Versioning and support](https://github.com/trade-smart/TradeSmart-Go-SDK/blob/main/docs/guide/versioning.md) | Version numbers, supported Go versions, the compatibility promise |
 

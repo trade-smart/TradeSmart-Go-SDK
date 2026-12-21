@@ -49,7 +49,7 @@ func readBytes(t *testing.T, path string) []byte {
 
 func TestKeyFilePathIsBesideTheTokenFile(t *testing.T) {
 	token := filepath.Join("some", "folder", "token.json")
-	if got, want := keyFilePath(token), filepath.Join("some", "folder", "credentials.json"); got != want {
+	if got, want := keyFilePath(token, EnvironmentProduction), filepath.Join("some", "folder", "credentials.json"); got != want {
 		t.Errorf("keyFilePath = %q, want %q", got, want)
 	}
 	if keyFileName != "credentials.json" {

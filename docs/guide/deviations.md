@@ -57,6 +57,10 @@ language choose, and differs in the few places below. Each item says what Go doe
   values as Python does and checks them strictly. Its messages say "true or false" and "or nil" (Go's
   words); a number of seconds that rounds to 0 ns, or is 1e300 or more, is refused because it does not
   fit a `time.Duration` (Python accepts them).
+- **`ClientConfig.Environment` is an `Environment` string whose empty value means "not set"** (Python: `None`).
+  In a `ClientConfig` struct the empty value is the zero value, so it cannot be told from "not set".
+  `ConfigFromMap` can tell them apart: there `nil` (or no key) is not set and a present empty text is
+  refused like any other unknown value, as the contract says.
 - **Some invalid inputs cannot be written in Go at all**, so their conformance cases are skipped (a
   pinned list in the tests): a number where a token, id or tag is a `string`, a bool where a quantity
   is an `int64`, a float time where `Epoch` takes integer seconds.

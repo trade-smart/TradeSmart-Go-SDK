@@ -96,6 +96,8 @@ type TradeSmartStream struct {
 // NewStream returns the stream of clientID with token as text, which is sent as it is (stripped of
 // surrounding whitespace) and never checked for expiry. opts may be nil. An empty client id or token, or an
 // invalid configuration, is a *ConfigurationError. Nothing is connected until Start.
+// It never reads TRADESMART_ENVIRONMENT: the stream is a production stream unless opts.Config sets
+// Environment; for a sandbox client's stream use StreamFromClient.
 func NewStream(clientID string, token string, opts *StreamOptions) (*TradeSmartStream, error) {
 	text := pyStrip(token)
 	if text == "" {
@@ -119,7 +121,10 @@ func NewStreamWithToken(clientID string, token AccessToken, opts *StreamOptions)
 // StreamFromEnv returns the stream the environment and the saved login describe, as FromEnv does for a
 // client (contract section 6.4); a stream ignores TRADESMART_APP_KEY and TRADESMART_SECRET_KEY. opts may be
 // nil; its Logger receives the stream's log records. Without a usable token the error names the login
-// command (an *AuthenticationError when the saved login has expired, else a *ConfigurationError).
+// command (an *AuthenticationError when the saved login has expired, else a *ConfigurationError). The
+// environment is opts.Config's when set, else TRADESMART_ENVIRONMENT, else production; in the sandbox the
+// TRADESMART_SANDBOX_* variables and sandbox-token.json are read. It never follows a client: for a stream
+// in a client's environment use StreamFromClient.
 func StreamFromEnv(opts *StreamOptions) (*TradeSmartStream, error) {
 	return streamFromEnvWithDeps(opts, processEnvironment{})
 }
@@ -130,11 +135,13 @@ func streamFromEnvWithDeps(opts *StreamOptions, env environment) (*TradeSmartStr
 	if opts != nil {
 		cfg = opts.Config
 	}
-	config, err := clientConfig(cfg)
+	config, err := clientConfig(cfg, env)
 	if err != nil {
 		return nil, err
 	}
-	found, err := resolveCredentialsWith(env, time.Now(), resolveOptions{stream: true, ignoreExpiry: !config.CheckTokenExpiry})
+	found, err := resolveCredentialsWith(env, time.Now(),
+		resolveOptions{stream: true, ignoreExpiry: !config.CheckTokenExpiry, environment: config.Environment,
+			source: environmentSourceOf(cfg, env)})
 	if err != nil {
 		return nil, err
 	}
@@ -146,9 +153,16 @@ func streamFromEnvWithDeps(opts *StreamOptions, env environment) (*TradeSmartStr
 		held := *found.SavedToken
 		creds.token, creds.access = held.Value(), &held
 	default:
-		return nil, newConfigurationError("No access token for the stream; " + loginHint)
+		return nil, newConfigurationError("No access token for the stream; " + loginHintOf(config.Environment))
 	}
-	s, err := newStreamWithDeps(creds, opts, &config, nil, nil)
+	// The resolved configuration is the stream's: a Config in opts must not replace it, or the environment the
+	// variable chose would be lost.
+	streamOpts := StreamOptions{}
+	if opts != nil {
+		streamOpts = *opts
+	}
+	streamOpts.Config = &config
+	s, err := newStreamWithDeps(creds, &streamOpts, nil, nil, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -172,7 +186,28 @@ func StreamFromClient(c *TradeSmart, opts *StreamOptions) (*TradeSmartStream, er
 		creds.access = typed
 	}
 	cfg := c.Config()
-	s, err := newStreamWithDeps(creds, opts, &cfg, c.logger, nil)
+	streamOpts := StreamOptions{}
+	if opts != nil {
+		streamOpts = *opts
+	}
+	if streamOpts.Config != nil {
+		// A passed configuration is resolved in the client's environment: not set means the client's, and the
+		// other environment is refused.
+		passed := copyConfig(*streamOpts.Config)
+		switch {
+		case !passed.Environment.valid():
+			// The bad value is named as such, before any comparison with the client's.
+			return nil, newConfigurationError("environment must be 'production' or 'sandbox'")
+		case passed.Environment == "":
+			passed.Environment = c.Environment()
+		case passed.Environment != c.Environment():
+			return nil, newConfigurationError("the stream's config environment '" + string(passed.Environment) +
+				"' differs from the client's '" + string(c.Environment()) + "'; leave Environment unset in the " +
+				"stream's config (or pass no Config) and the stream takes the client's")
+		}
+		streamOpts.Config = &passed
+	}
+	s, err := newStreamWithDeps(creds, &streamOpts, &cfg, c.logger, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -192,7 +227,7 @@ func newStreamWithDeps(creds streamCredentials, opts *StreamOptions, baseCfg *Cl
 	if cfg == nil {
 		cfg = baseCfg
 	}
-	config, err := clientConfig(cfg)
+	config, err := clientConfig(cfg, nil) // a plain stream constructor never reads TRADESMART_ENVIRONMENT
 	if err != nil {
 		return nil, err
 	}
@@ -218,6 +253,7 @@ func newStreamWithDeps(creds streamCredentials, opts *StreamOptions, baseCfg *Cl
 		return nil, err
 	}
 	s.engine = e
+	announceEnvironment(s.log, config)
 	warnUnencrypted(s.log, logStream, streamURLKinds(config))
 	return s, nil
 }
@@ -505,15 +541,21 @@ func (s *TradeSmartStream) Snapshot(key string) (map[string]string, error) {
 	return snap, nil
 }
 
-// String shows the client id and the state only.
+// Environment returns the environment the stream was built for, EnvironmentProduction or EnvironmentSandbox
+// (never "not set").
+func (s *TradeSmartStream) Environment() Environment { return s.engine.cfg.Environment.orProduction() }
+
+// String shows the client id, the environment and the state only.
 func (s *TradeSmartStream) String() string {
-	return "TradeSmartStream(client_id=" + s.clientID + ", state=" + string(s.State()) + ")"
+	return "TradeSmartStream(client_id=" + s.clientID + ", environment=" + string(s.Environment()) +
+		", state=" + string(s.State()) + ")"
 }
 
 // GoString is String, so %#v never shows the token either.
 func (s *TradeSmartStream) GoString() string { return s.String() }
 
-// LogValue logs the client id and the state only.
+// LogValue logs the client id, the environment and the state only.
 func (s *TradeSmartStream) LogValue() slog.Value {
-	return slog.GroupValue(slog.String("client_id", s.clientID), slog.String("state", string(s.State())))
+	return slog.GroupValue(slog.String("client_id", s.clientID), slog.String("environment", string(s.Environment())),
+		slog.String("state", string(s.State())))
 }

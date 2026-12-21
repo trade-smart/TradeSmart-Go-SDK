@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -172,7 +173,7 @@ func publicTextProblems(rel, text string, secrets bool) []string {
 	if publicBrokerRE.MatchString(text) {
 		problems = append(problems, "names another broker")
 	}
-	if publicPrivateHostRE.MatchString(text) {
+	if namesPrivateHost(text, secrets) {
 		problems = append(problems, "names a non-production host")
 	}
 	if publicPrivateDocRE.MatchString(text) {
@@ -354,4 +355,115 @@ func withoutVerifiedChecksums(line string, verified map[string]bool) string {
 // isWorkflow reports whether rel is a GitHub Actions workflow file (present in the public repository).
 func isWorkflow(rel string) bool {
 	return strings.HasPrefix(rel, ".github/workflows/") && (strings.HasSuffix(rel, ".yml") || strings.HasSuffix(rel, ".yaml"))
+}
+
+// publicSandboxURLRE matches the three addresses of the sandbox switch (case ignored; the stream address
+// with its trailing slash optional, then at most one more slash). The pattern is derived from the
+// constants, so no file of the module writes the host on its own.
+var publicSandboxURLRE = func() *regexp.Regexp {
+	parts := make([]string, 0, 3)
+	for _, address := range []string{SandboxBaseURL, SandboxWsURL, SandboxAuthorizeURL} {
+		parts = append(parts, asciiCaseless(regexp.QuoteMeta(strings.TrimSuffix(address, "/"))))
+	}
+	return regexp.MustCompile(`(?:` + strings.Join(parts, "|") + `)/?`)
+}()
+
+// asciiCaseless turns each ASCII letter of pattern into a class of its two cases. RE2's (?i) folds Unicode too
+// (U+017F matches s, U+212A matches k), so a look-alike would pass as a sandbox address.
+func asciiCaseless(pattern string) string {
+	var b strings.Builder
+	for _, c := range pattern {
+		lower, upper := unicode.ToLower(c), unicode.ToUpper(c)
+		if c < 0x80 && lower != upper {
+			b.WriteString("[" + string(lower) + string(upper) + "]")
+		} else {
+			b.WriteRune(c)
+		}
+	}
+	return b.String()
+}
+
+// endsTheURL reports whether tail, the text after a sandbox address and its optional slash, is an allowed
+// ending: any run of marks (. , ; : ! ) ] ' a double quote, or an escaped double quote) followed by a stop
+// (the end of the text, ASCII white space, a backtick, < or >). The same allow-list as the export's check.
+func endsTheURL(tail string) bool {
+	for i := 0; i < len(tail); {
+		switch c := tail[i]; {
+		case strings.IndexByte(".,;:!)]'\"", c) >= 0:
+			i++
+		case strings.HasPrefix(tail[i:], `\"`):
+			i += 2
+		default:
+			return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\v' || c == '\f' || c == '`' || c == '<' || c == '>'
+		}
+	}
+	return true
+}
+
+// namesPrivateHost reports whether text names the private test host anywhere but inside one of the three
+// sandbox addresses (allowed in the text of a file, never in a file name). An address counts only when no
+// letter, digit, +, . or - comes right before it and an allowed ending follows it.
+func namesPrivateHost(text string, allowSandboxURLs bool) bool {
+	if allowSandboxURLs {
+		var kept strings.Builder
+		last := 0
+		for _, m := range publicSandboxURLRE.FindAllStringIndex(text, -1) {
+			if m[0] > 0 && strings.IndexByte("+.-", text[m[0]-1]) < 0 && !isASCIIAlnum(text[m[0]-1]) || m[0] == 0 {
+				if endsTheURL(text[m[1]:]) {
+					kept.WriteString(text[last:m[0]])
+					kept.WriteByte(' ')
+					last = m[1]
+				}
+			}
+		}
+		kept.WriteString(text[last:])
+		text = kept.String()
+	}
+	return publicPrivateHostRE.MatchString(text)
+}
+
+func isASCIIAlnum(c byte) bool {
+	return c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
+}
+
+func TestPublicTextAllowsOnlyTheThreeSandboxAddressesWithAnEnding(t *testing.T) {
+	host := sandboxHostName(t)
+	allowed := []string{
+		SandboxBaseURL, SandboxWsURL, SandboxAuthorizeURL,
+		strings.ToUpper(SandboxBaseURL), strings.TrimSuffix(SandboxWsURL, "/"),
+		"see " + SandboxBaseURL + ".", "(" + SandboxBaseURL + ")", SandboxBaseURL + ",", "'" + SandboxBaseURL + "'",
+		`"` + SandboxBaseURL + `";`, `("` + SandboxAuthorizeURL + `")`, `\"` + SandboxWsURL + `\",`,
+		"`" + SandboxBaseURL + "`", "<" + SandboxBaseURL + ">", "[" + SandboxBaseURL + "] " + SandboxBaseURL,
+		SandboxBaseURL + " and " + SandboxWsURL, "x " + SandboxBaseURL + "\t", SandboxBaseURL + "\r", SandboxBaseURL + ".\f",
+		"BaseURL = \"" + SandboxBaseURL + "\"",
+	}
+	for _, line := range allowed {
+		if namesPrivateHost(line, true) {
+			t.Errorf("%q is refused", line)
+		}
+		if !namesPrivateHost(line, false) {
+			t.Errorf("%q is allowed in a file name", line)
+		}
+	}
+	refused := []string{
+		host, "https://" + host, "https://" + host + "/", "https://" + host + "/Other",
+		SandboxBaseURL + "Other", SandboxBaseURL + "/Orders", SandboxBaseURL + "?x=1", SandboxBaseURL + ";x",
+		SandboxBaseURL + ":x", SandboxBaseURL + "$x", SandboxBaseURL + "(x)", SandboxBaseURL + "!x",
+		SandboxBaseURL + "..x", SandboxBaseURL + `\x`, SandboxWsURL + "*", SandboxAuthorizeURL + "'x",
+		"'" + SandboxBaseURL + "'x", `"` + SandboxBaseURL + `".x`, `"` + SandboxBaseURL + `".to_string()`,
+		`"` + SandboxBaseURL + `"/Orders`, `\"` + SandboxBaseURL + `\"/Orders`, SandboxBaseURL + `.\"x`,
+		"x" + SandboxBaseURL, "a." + SandboxBaseURL, "a-" + SandboxBaseURL, "+" + SandboxBaseURL,
+		"http://" + host + "/NorenWClientAPIV2", "https://" + host + ":8443/NorenWClientAPIV2",
+		SandboxBaseURL + " " + host, SandboxBaseURL + " https://" + host + "/x", SandboxWsURL + "/",
+		"[" + SandboxBaseURL + "](" + SandboxBaseURL + ")",
+		// ASCII-only case: U+017F and U+212A are not "s" and "k"; ASCII-only white space ends a URL.
+		strings.Replace(SandboxBaseURL, "https", "httpſ", 1), strings.Replace(SandboxWsURL, "://k", "://K", 1),
+		SandboxBaseURL + " /PlaceOrder", SandboxBaseURL + "　/PlaceOrder", SandboxBaseURL + "\u0085/PlaceOrder",
+		SandboxBaseURL + " /PlaceOrder",
+	}
+	for _, line := range refused {
+		if !namesPrivateHost(line, true) {
+			t.Errorf("%q is allowed", line)
+		}
+	}
 }

@@ -934,6 +934,12 @@ func (c *wsServerConn) drop() {
 	<-c.done
 }
 
+// sendClose closes the connection with a closing handshake carrying code.
+func (c *wsServerConn) sendClose(code websocket.StatusCode) {
+	_ = c.ws.Close(code, "")
+	<-c.done
+}
+
 // ---- in-memory listener ----
 
 // pipeListener is a net.Listener whose connections are net.Pipe pairs made by dial.

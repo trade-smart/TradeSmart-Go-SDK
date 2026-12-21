@@ -3,10 +3,14 @@
 //
 // TEST ACCOUNT ONLY. This sends real orders. Run it only on a test account: the limit price is far from
 // the market (the instrument's lowest tick, 0.05 by default), so the orders should rest unfilled; cancel
-// them afterwards. Without -place it only prints what it would send.
+// them afterwards. Without -place it only prints what it would send (it still needs a login).
 //
 //	go run ./examples/sliced-order -symbol YOUR_NFO_OPTION_SYMBOL -quantity 1800            # a dry run
 //	go run ./examples/sliced-order -symbol YOUR_NFO_OPTION_SYMBOL -quantity 1800 -place     # sends the orders
+//
+// Try it in the sandbox first (TradeSmart's test environment, not your live account): run
+// `tradesmart login --sandbox` once, then run this with TRADESMART_ENVIRONMENT=sandbox set in the same
+// shell (see docs/guide/sandbox.md). The first line it prints names the environment.
 package main
 
 import (
@@ -31,6 +35,14 @@ func main() {
 		log.Fatal("-symbol and -quantity are required")
 	}
 
+	client, err := tradesmart.FromEnv(nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer func() { _ = client.Close() }()
+	// First, in a dry run too: which account the orders go to.
+	fmt.Printf("Environment: %s (REST %s)\n", client.Environment(), client.Config().BaseURL)
+
 	params := tradesmart.PlaceSlicedOrderParams{
 		Exchange:        tradesmart.ExchangeNFO,
 		Tradingsymbol:   *symbol,
@@ -52,12 +64,6 @@ func main() {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	client, err := tradesmart.FromEnv(nil)
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer func() { _ = client.Close() }()
-
 	res, err := client.PlaceSlicedOrder(ctx, params)
 	var unknown *tradesmart.OrderStatusUnknownError
 	if errors.As(err, &unknown) {

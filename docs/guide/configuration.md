@@ -39,9 +39,13 @@ like any invalid value).
 | `TRADESMART_APP_KEY` | `FromEnv` | the app key, for `LoginURL` and `GenerateSession` |
 | `TRADESMART_SECRET_KEY` | `FromEnv` | the secret key, for `GenerateSession` |
 | `TRADESMART_TOKEN_FILE` | `FromEnv`, `StreamFromEnv` | the saved login's file, instead of the per-user one |
+| `TRADESMART_ENVIRONMENT` | `FromEnv`, `FromEnvWith`, `StreamFromEnv`, the login command | `production` or `sandbox` (spaces and letter case ignored); chooses the environment when the config does not set one |
+| `TRADESMART_SANDBOX_CLIENT_ID`, `_ACCESS_TOKEN`, `_APP_KEY`, `_SECRET_KEY`, `_TOKEN_FILE` | `FromEnv`, `FromEnvWith`, `StreamFromEnv` | the same five as above, read instead in the sandbox |
 
 Every value is stripped of surrounding whitespace, and a blank one counts as unset. The saved login is
 used only when its client id matches (ignoring letter case) and it has not expired.
+
+In the sandbox (`ClientConfig.Environment` set to `EnvironmentSandbox`, or `TRADESMART_ENVIRONMENT=sandbox`) `FromEnv` reads the `TRADESMART_SANDBOX_` variants instead (`TRADESMART_SANDBOX_CLIENT_ID`, `TRADESMART_SANDBOX_ACCESS_TOKEN`, `TRADESMART_SANDBOX_APP_KEY`, `TRADESMART_SANDBOX_SECRET_KEY`, `TRADESMART_SANDBOX_TOKEN_FILE`) and the saved sandbox login `sandbox-token.json`; neither environment reads the other's. A value other than `production` or `sandbox` in `TRADESMART_ENVIRONMENT`, or one that contradicts the config, is a `*ConfigurationError`. When the variable, not the config, chose the sandbox, a `FromEnv` error ends with `(selected by TRADESMART_ENVIRONMENT=sandbox; unset it, or set it to production, for your live account)`. Build a production client from `tradesmart.DefaultConfig()`, never from a sandbox client's `Config()`: a production client with an address on the sandbox host logs the WARNING `environment 'production' uses the sandbox host in base_url; for the sandbox set environment sandbox; for production build the client from a default config, not from a sandbox client's config` (one per field). See [The sandbox](sandbox.md).
 
 ## Settings from a file
 
@@ -69,10 +73,10 @@ A duration is a number of seconds; a count an integer (`2.0` is refused); an unk
 
 | Field (setting name) | Default | Meaning |
 | --- | --- | --- |
-| `BaseURL` (`base_url`) | `https://v2api.tradesmartonline.in/NorenWClientAPIv2` | REST base address |
-| `WsURL` (`ws_url`) | `wss://v2api.tradesmartonline.in/NorenWSAPI/` | stream address |
-| `AuthorizeURL` (`authorize_url`) | `https://v2api.tradesmartonline.in/OAuthlogin/authorize/oauth` | login page |
-| `ScriptMasterBaseURL` (`script_master_base_url`) | `https://v2api.tradesmartonline.in` | script-master host |
+| `BaseURL` (`base_url`) | `https://v2api.tradesmartonline.in/NorenWClientAPIv2` | REST base address; in the sandbox `tradesmart.SandboxBaseURL` (use the switch, never hand-set the sandbox addresses: [The sandbox](sandbox.md)) |
+| `WsURL` (`ws_url`) | `wss://v2api.tradesmartonline.in/NorenWSAPI/` | stream address; in the sandbox `tradesmart.SandboxWsURL` (use the switch, never hand-set the sandbox addresses) |
+| `AuthorizeURL` (`authorize_url`) | `https://v2api.tradesmartonline.in/OAuthlogin/authorize/oauth` | login page; in the sandbox `tradesmart.SandboxAuthorizeURL` (use the switch, never hand-set the sandbox addresses) |
+| `ScriptMasterBaseURL` (`script_master_base_url`) | `https://v2api.tradesmartonline.in` | script-master host; the sandbox keeps this one (use the switch, never hand-set the sandbox addresses) |
 | `ConnectTimeout` (`connect_timeout`) | 5 s | opening a connection |
 | `ReadTimeout` (`read_timeout`) | 10 s | waiting for a response |
 | `MaxRetries` (`max_retries`) | 2 | retries of a safe read; state-changing calls are never retried |
@@ -82,7 +86,7 @@ A duration is a number of seconds; a count an integer (`2.0` is refused); an unk
 | `OrderRateLimitPerSecond` (`order_rate_limit_per_second`) | 10 | order calls (place, modify, cancel, exit) per second, 1 to 30; above 10 only with `AlgoID` |
 | `OrderRateLimitPerMinute` (`order_rate_limit_per_minute`) | 600 | order calls (place, modify, cancel, exit) per rolling 60 s, 1 to 600; lower it if your account is still on a lower limit |
 | `AlgoID` (`algo_id`) | none | exchange-approved algo ID for every order and modify |
-| `UserAgent` (`user_agent`) | `tradesmart-go/2.2.0` | printable ASCII |
+| `UserAgent` (`user_agent`) | `tradesmart-go/2.3.0` | printable ASCII |
 | `LogPayloads` (`log_payloads`) | false | request and response bodies, redacted, at DEBUG |
 | `CheckTokenExpiry` (`check_token_expiry`) | true | refuse a call with an expired `AccessToken` before sending |
 | `HeartbeatInterval` (`heartbeat_interval`) | 30 s | stream heartbeat |
@@ -96,6 +100,7 @@ A duration is a number of seconds; a count an integer (`2.0` is refused); an unk
 | `ScriptMasterRefreshTime` (`script_master_refresh_time`) | `07:00` | daily refresh, IST |
 | `ScriptMasterRecheckMinutes` (`script_master_recheck_minutes`) | 15 | re-check of a cached file |
 | `InstrumentsDir` (`instruments_dir`) | the user cache folder | script-master folder |
+| `Environment` (`environment`) | not set (production) | `tradesmart.EnvironmentProduction` or `tradesmart.EnvironmentSandbox`; not set means `TRADESMART_ENVIRONMENT` in `FromEnv`, else production ([The sandbox](sandbox.md)) |
 
 A plain `http://` or `ws://` URL is accepted, but the access token, orders and login codes then travel
 unencrypted: a client or stream built with one to a host other than loopback (`localhost`, `127.0.0.0/8`,

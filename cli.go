@@ -93,6 +93,12 @@ func runCommand(ctx context.Context, args []string, io cliIO) int {
 		r.errln("Run `" + cliProg + " --help` for the options.")
 		return cliExitUsage
 	}
+	if parsed.command != cliHelp {
+		if text := r.chooseEnvironment(parsed); text != "" {
+			r.errln(text)
+			return cliExitUsage
+		}
+	}
 	var status int
 	switch parsed.command {
 	case cliHelp:
@@ -127,10 +133,18 @@ type cliRun struct {
 	lines *lineReader
 	// echoWarned is set once the warning that a key prompt will echo was shown.
 	echoWarned bool
+	// environment is the environment of the command: the sandbox with --sandbox or TRADESMART_ENVIRONMENT, else
+	// production.
+	environment Environment
+	// byVariable: TRADESMART_ENVIRONMENT, not --sandbox, chose the sandbox (the variable note is printed).
+	byVariable bool
+	// variableSet: TRADESMART_ENVIRONMENT is set (not blank), with or without --sandbox: the save and logout
+	// refusals say to unset it, since the command they name is the other environment's.
+	variableSet bool
 }
 
 func newCLIRun(ctx context.Context, io cliIO) *cliRun {
-	r := &cliRun{ctx: ctx, io: io, lines: newLineReader(io.stdin)}
+	r := &cliRun{ctx: ctx, io: io, lines: newLineReader(io.stdin), environment: EnvironmentProduction}
 	r.withDefaults(ctx)
 	return r
 }
@@ -200,6 +214,8 @@ type cliArgs struct {
 	port                              int
 	listenHost                        string
 	noBrowser, noSaveKeys, forgetKeys bool
+	// sandbox is --sandbox: the command works in the sandbox environment.
+	sandbox bool
 }
 
 // String shows the arguments with the app key as "***".
@@ -215,8 +231,8 @@ func (a cliArgs) String() string {
 		appKey = redactMask
 	}
 	return fmt.Sprintf("cliArgs{command: %s, tokenFile: %s, clientID: %s, appKey: %s, port: %d, listenHost: %s, "+
-		"noBrowser: %t, noSaveKeys: %t, forgetKeys: %t}", a.command, text(a.tokenFile), text(a.clientID), appKey,
-		a.port, a.listenHost, a.noBrowser, a.noSaveKeys, a.forgetKeys)
+		"noBrowser: %t, noSaveKeys: %t, forgetKeys: %t, sandbox: %t}", a.command, text(a.tokenFile), text(a.clientID),
+		appKey, a.port, a.listenHost, a.noBrowser, a.noSaveKeys, a.forgetKeys, a.sandbox)
 }
 
 // Format writes String for every verb, so no verb shows the app key.
@@ -230,9 +246,9 @@ var (
 		"logout":     {"--token-file", "--client-id"},
 	}
 	cliFlags = map[string][]string{
-		"login":      {"--no-browser", "--no-save-keys"},
-		"token-path": {},
-		"logout":     {"--forget-keys"},
+		"login":      {"--no-browser", "--no-save-keys", "--sandbox"},
+		"token-path": {"--sandbox"},
+		"logout":     {"--forget-keys", "--sandbox"},
 	}
 )
 
@@ -271,6 +287,8 @@ func parseCLIArgs(argv []string) (cliArgs, error) {
 				a.noBrowser = true
 			case "--no-save-keys":
 				a.noSaveKeys = true
+			case "--sandbox":
+				a.sandbox = true
 			default:
 				a.forgetKeys = true
 			}
@@ -366,11 +384,19 @@ func cliHelpText() string {
 		"  logout       delete the saved token file (and, with --forget-keys, the saved keys)",
 		"",
 		"All commands:",
-		"  --token-file PATH   token file to use instead of TRADESMART_TOKEN_FILE or the per-user default",
+		"  --token-file PATH   token file to use instead of TRADESMART_TOKEN_FILE (with --sandbox",
+		"                      TRADESMART_SANDBOX_TOKEN_FILE) or the per-user default",
+		"  --sandbox           work in the TradeSmart sandbox (UAT): its login page, sandbox-token.json and",
+		"                      sandbox-credentials.json, and only the TRADESMART_SANDBOX_* variables",
+		"                      (TRADESMART_SANDBOX_TOKEN_FILE, TRADESMART_SANDBOX_CLIENT_ID,",
+		"                      TRADESMART_SANDBOX_APP_KEY, TRADESMART_SANDBOX_SECRET_KEY); TRADESMART_ENVIRONMENT=sandbox",
+		"                      does the same; the sandbox never touches the production files",
 		"",
 		"login:",
-		"  --client-id ID      your TradeSmart client id (else TRADESMART_CLIENT_ID)",
-		"  --app-key KEY       your app's App Key; prefer TRADESMART_APP_KEY or the prompt",
+		"  --client-id ID      your TradeSmart client id (else TRADESMART_CLIENT_ID; with --sandbox",
+		"                      TRADESMART_SANDBOX_CLIENT_ID)",
+		"  --app-key KEY       your app's App Key; prefer TRADESMART_APP_KEY (with --sandbox",
+		"                      TRADESMART_SANDBOX_APP_KEY) or the prompt",
 		"                      (command-line arguments are visible to other local users)",
 		"  --port PORT         local port of the redirect URL http://" + cliLoopback + ":PORT" + callbackPath + "; must",
 		"                      match the Redirect URL registered with TradeSmart (default " + port + ")",
@@ -387,7 +413,8 @@ func cliHelpText() string {
 		"                      every client id when --client-id is not given",
 		"  --client-id ID      with --forget-keys: forget only the keys of this client id",
 		"",
-		"The secret key is read from TRADESMART_SECRET_KEY, the saved keys or a prompt without echo.",
+		"The secret key is read from TRADESMART_SECRET_KEY (with --sandbox TRADESMART_SANDBOX_SECRET_KEY), the saved keys",
+		"or a prompt without echo.",
 		"Exit codes: 0 success, 1 login failed or cancelled, 2 usage or configuration error.",
 	}, "\n")
 }
@@ -395,6 +422,7 @@ func cliHelpText() string {
 // ---- token-path ----
 
 func (r *cliRun) tokenPath(a cliArgs) (int, error) {
+	r.variableNote(r.errln) // stdout stays the bare path
 	path, err := r.tokenFilePath(a.tokenFile)
 	if err != nil {
 		return 0, err
@@ -407,29 +435,30 @@ func (r *cliRun) tokenPath(a cliArgs) (int, error) {
 // TRADESMART_TOKEN_FILE, else the per-user default. A path that cannot be used is a *cliUsageError.
 func (r *cliRun) tokenFilePath(option *string) (string, error) {
 	env := r.io.env
+	names := variablesFor(r.environment)
 	if option != nil && *option != "" {
-		env = tokenFileOption{environment: r.io.env, value: *option}
+		env = tokenFileOption{environment: r.io.env, name: names.tokenFile, value: *option}
 	}
-	path, err := resolveTokenPath(env)
+	path, err := resolveTokenPath(env, r.environment)
 	if err == nil {
 		return path, nil
 	}
 	text := err.Error()
-	if option != nil && strings.HasPrefix(text, tokenFileVar+" is not a valid path") {
+	if option != nil && strings.HasPrefix(text, names.tokenFile+" is not a valid path") {
 		text = "--token-file is not a valid path; give the token file's path"
 	}
 	return "", &cliUsageError{text: text}
 }
 
-// tokenFileOption is an environment whose TRADESMART_TOKEN_FILE is --token-file's value.
+// tokenFileOption is an environment whose token file variable (name) is --token-file's value.
 type tokenFileOption struct {
 	environment
-	value string
+	name, value string
 }
 
-// Get returns the option's value for TRADESMART_TOKEN_FILE (the name ignoring case under Windows rules).
+// Get returns the option's value for the token file variable (the name ignoring case under Windows rules).
 func (e tokenFileOption) Get(name string) (string, bool) {
-	if name == tokenFileVar || (e.Platform().windowsRules() && strings.EqualFold(name, tokenFileVar)) {
+	if name == e.name || (e.Platform().windowsRules() && strings.EqualFold(name, e.name)) {
 		return e.value, true
 	}
 	return e.environment.Get(name)
@@ -438,7 +467,7 @@ func (e tokenFileOption) Get(name string) (string, bool) {
 // isDefaultTokenFile reports whether path is the token file FromEnv reads (letter case ignored under Windows
 // rules).
 func (r *cliRun) isDefaultTokenFile(path string) bool {
-	def, err := resolveTokenPath(r.io.env)
+	def, err := resolveTokenPath(r.io.env, r.environment)
 	if err != nil {
 		return false
 	}
@@ -451,19 +480,25 @@ func (r *cliRun) isDefaultTokenFile(path string) bool {
 // ---- logout ----
 
 func (r *cliRun) logout(a cliArgs) (int, error) {
+	r.variableNote(r.errln)
 	path, err := r.tokenFilePath(a.tokenFile)
 	if err != nil {
 		return 0, err
+	}
+	// Never remove the other environment's login, nor its keys (--forget-keys included).
+	if why := refuseLogout(path, r.environment, r.io.env.Platform(), r.variableSet); why != "" {
+		r.errln(why)
+		return cliExitFailed, nil
 	}
 	status := r.removeLogin(path)
 	if !a.forgetKeys {
 		return status, nil
 	}
-	keysPath := keyFilePath(path)
+	keysPath := keyFilePath(path, r.environment)
 	forget := r.forgetCommand(path)
 	if a.clientID != nil {
 		clientID := pyStrip(*a.clientID) // never blank: refused by parseCLIArgs
-		if problem := otherEnvironmentKeys(keysPath); problem != "" {
+		if problem := r.otherEnvironmentKeys(keysPath); problem != "" {
 			// Forgetting one id would rewrite that file under this name.
 			r.errln("Cannot forget the keys of " + clientID + ": " + problem)
 			return cliExitFailed, nil
@@ -499,13 +534,13 @@ func deleteFile(path string) (bool, error) {
 }
 
 // forgetClientKeys removes the saved keys of one client id.
-func (r *cliRun) forgetClientKeys(keysPath, clientID, forget string) int {
+func (r *cliRun) forgetClientKeys(keysPath, clientID string, forget shellCommand) int {
 	forgotten, err := forgetKeys(keysPath, clientID, r.io.env.Platform())
 	var unusable *keyFileError
 	switch {
 	case errors.As(err, &unusable):
-		r.errln("Cannot forget the keys of " + clientID + ": " + err.Error() + ". Run `" + forget +
-			"` (without --client-id) to remove the whole file.")
+		r.errln("Cannot forget the keys of " + clientID + ": " + err.Error() + ". Run " + forget.backticked("") +
+			" (without --client-id) to remove the whole file.")
 		return cliExitFailed
 	case err != nil:
 		r.errln("Could not update the saved keys at " + keysPath + " (" + reason(err) + ").")
@@ -521,7 +556,7 @@ func (r *cliRun) forgetClientKeys(keysPath, clientID, forget string) int {
 // forgetAllKeys removes the whole saved-keys file and says whose keys went: the client ids, or that the file
 // was unreadable, or that it was a link to another environment's keys (removed, its target untouched).
 func (r *cliRun) forgetAllKeys(keysPath string) int {
-	linked := otherEnvironmentKeys(keysPath) != ""
+	linked := r.otherEnvironmentKeys(keysPath) != ""
 	var ids []string
 	readable := false
 	if !linked {
@@ -549,11 +584,10 @@ func (r *cliRun) forgetAllKeys(keysPath string) int {
 }
 
 // otherEnvironmentKeys says why the saved-keys file is refused: it links (links followed) to another
-// environment's saved keys (<env>-credentials.json); "" when it does not.
-func otherEnvironmentKeys(keysPath string) string {
-	name := linkedFileName(keysPath)
-	folded := strings.ToLower(name)
-	if folded != keyFileName && strings.HasSuffix(folded, keyFileOtherEnvironment) {
+// environment's saved keys (credentials.json or <env>-credentials.json other than this environment's own
+// name); "" when it does not.
+func (r *cliRun) otherEnvironmentKeys(keysPath string) string {
+	if name := foreignKeyLink(keysPath, r.environment); name != "" {
 		return keysPath + " is a link to another environment's saved keys (" + name +
 			"); remove the link (each environment keeps its own keys)."
 	}
@@ -561,11 +595,98 @@ func otherEnvironmentKeys(keysPath string) string {
 }
 
 // forgetCommand is `tradesmart logout --forget-keys`, naming path when it is not the default token file.
-func (r *cliRun) forgetCommand(path string) string {
-	command := cliProg + " logout"
+func (r *cliRun) forgetCommand(path string) shellCommand {
+	command := shellCommand{text: cliProg + " logout" + r.sandboxFlag(), plat: r.io.env.Platform()}
 	if !r.isDefaultTokenFile(path) {
-		arg, _ := commandArg(path, r.io.env.Platform())
-		command += " --token-file " + arg
+		arg, powerShellOnly := commandArg(path, command.plat)
+		command.text += " --token-file " + arg
+		command.powerShellOnly = powerShellOnly
 	}
-	return command + " --forget-keys"
+	command.text += " --forget-keys"
+	return command
+}
+
+// shellCommand is a command the login command prints, and whether an argument in it is quoted for PowerShell
+// only (contract section 6.8: such a command is marked " (PowerShell)").
+type shellCommand struct {
+	text           string
+	powerShellOnly bool
+	plat           platform
+}
+
+// backticked is the command in backticks, with " --client-id <clientID>" when clientID is not "", followed by
+// " (PowerShell)" when an argument in it (the client id included) is quoted for PowerShell only.
+func (c shellCommand) backticked(clientID string) string {
+	text, powerShellOnly := c.text, c.powerShellOnly
+	if clientID != "" {
+		arg, only := quotedArgument(clientID, c.plat)
+		text += " --client-id " + arg
+		powerShellOnly = powerShellOnly || only
+	}
+	if powerShellOnly {
+		return "`" + text + "`" + powerShellMark
+	}
+	return "`" + text + "`"
+}
+
+// promptText is a prompt of the login: "Client id: ", and in the sandbox "Sandbox client id: " (label in lower
+// case).
+func (r *cliRun) promptText(label string) string {
+	if r.environment == EnvironmentSandbox {
+		return "Sandbox " + label + ": "
+	}
+	return strings.ToUpper(label[:1]) + label[1:] + ": "
+}
+
+// nameIgnored says on stderr, in a sandbox login, right before a value is asked for, that its production
+// variable (chosen by name from the variable names) is ignored, when that variable is set (not blank). Only its
+// presence is checked; its value is never read into anything or shown.
+func (r *cliRun) nameIgnored(name func(envVariables) string) {
+	if r.environment != EnvironmentSandbox {
+		return
+	}
+	production := name(productionNames)
+	if _, set := envValue(r.io.env, production); set {
+		r.errln(production + " is ignored in the sandbox; set " + name(sandboxNames))
+	}
+}
+
+// ---- environment ----
+
+// chooseEnvironment decides the environment of the command: --sandbox, else TRADESMART_ENVIRONMENT, else
+// production, and returns "" or the usage error text (exit 2, before any request): a bad variable is refused
+// even with --sandbox, and --sandbox with TRADESMART_ENVIRONMENT=production is a conflict.
+func (r *cliRun) chooseEnvironment(a cliArgs) string {
+	variable, err := environmentFromVariable(r.io.env)
+	if err != nil {
+		return err.Error()
+	}
+	r.variableSet = variable != "" // blank is unset
+	switch {
+	case a.sandbox && variable == EnvironmentProduction:
+		return "--sandbox conflicts with " + environmentVar + "=production; remove one"
+	case a.sandbox:
+		r.environment = EnvironmentSandbox
+	case variable == EnvironmentSandbox:
+		r.environment, r.byVariable = EnvironmentSandbox, true
+	default:
+		r.environment = EnvironmentProduction
+	}
+	return ""
+}
+
+// variableNote writes, with say, the note that TRADESMART_ENVIRONMENT chose the sandbox; nothing when it did
+// not (production, or --sandbox given).
+func (r *cliRun) variableNote(say func(string)) {
+	if r.environment == EnvironmentSandbox && r.byVariable {
+		say(variableNote)
+	}
+}
+
+// sandboxFlag is " --sandbox" in the sandbox and "" in production, for the commands the messages name.
+func (r *cliRun) sandboxFlag() string {
+	if r.environment == EnvironmentSandbox {
+		return " --sandbox"
+	}
+	return ""
 }

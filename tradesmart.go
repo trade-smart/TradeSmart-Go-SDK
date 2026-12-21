@@ -40,8 +40,8 @@ type TradeSmart struct {
 	// tokenText is a token set as text; token one set as an AccessToken (at most one of them is set).
 	tokenText Secret
 	token     *AccessToken
-	// missingTokenReason says why FromEnv found no token; "" otherwise.
-	missingTokenReason string
+	// missingToken says why FromEnv found no token; its problem is "" otherwise.
+	missingToken missingToken
 
 	// mu guards closed and inflight.
 	mu sync.Mutex
@@ -74,6 +74,9 @@ func New(clientID string, opts *Options) (*TradeSmart, error) {
 // expired, else a *ConfigurationError); with an app key the client is built without a token and its first
 // authenticated call reports why.
 //
+// The environment is cfg.Environment when set, else TRADESMART_ENVIRONMENT, else production; in the sandbox
+// the TRADESMART_SANDBOX_* variables and sandbox-token.json are read instead of the ones named above.
+//
 // A client from FromEnv logs nothing, not even the order outcome log; use FromEnvWith to give it a logger.
 func FromEnv(cfg *ClientConfig) (*TradeSmart, error) {
 	return FromEnvWith(&FromEnvOptions{Config: cfg})
@@ -98,11 +101,13 @@ func fromEnvWithDeps(opts *FromEnvOptions, t transport, env environment) (*Trade
 	if opts == nil {
 		opts = &FromEnvOptions{}
 	}
-	config, err := clientConfig(opts.Config)
+	config, err := clientConfig(opts.Config, env)
 	if err != nil {
 		return nil, err
 	}
-	found, err := resolveCredentialsWith(env, time.Now(), resolveOptions{ignoreExpiry: !config.CheckTokenExpiry})
+	found, err := resolveCredentialsWith(env, time.Now(),
+		resolveOptions{ignoreExpiry: !config.CheckTokenExpiry, environment: config.Environment,
+			source: environmentSourceOf(opts.Config, env)})
 	if err != nil {
 		return nil, err
 	}
@@ -117,7 +122,7 @@ func fromEnvWithDeps(opts *FromEnvOptions, t transport, env environment) (*Trade
 	if err != nil {
 		return nil, err
 	}
-	c.missingTokenReason = found.MissingTokenReason
+	c.missingToken = missingToken{problem: found.MissingTokenReason, tail: found.MissingTokenTail, note: found.MissingTokenNote}
 	return c, nil
 }
 
@@ -133,11 +138,12 @@ func newWithDeps(clientID string, opts *Options, t transport, env environment) (
 	if opts.AccessToken.Reveal() != "" && opts.Token != nil {
 		return nil, newConfigurationError("set either Options.AccessToken or Options.Token, not both")
 	}
-	cfg, err := clientConfig(opts.Config)
+	cfg, err := clientConfig(opts.Config, nil) // the plain constructor never reads TRADESMART_ENVIRONMENT
 	if err != nil {
 		return nil, err
 	}
 	log := newSDKLog(opts.Logger)
+	announceEnvironment(log, cfg)
 	warnUnencrypted(log, logTransport, clientURLKinds(cfg))
 	c := &TradeSmart{
 		clientID:  clientID,
@@ -171,8 +177,9 @@ func newWithDeps(clientID string, opts *Options, t transport, env environment) (
 
 // clientConfig is the client's own copy of cfg (DefaultConfig when nil), validated: the reconnect budget is
 // copied, so a later change of the caller's value changes nothing, and the base URL loses its trailing
-// slashes.
-func clientConfig(cfg *ClientConfig) (ClientConfig, error) {
+// slashes. Then its environment is resolved (sandbox.go): vars is where TRADESMART_ENVIRONMENT is read (nil
+// for the plain constructors, which never read it).
+func clientConfig(cfg *ClientConfig, vars environment) (ClientConfig, error) {
 	config := DefaultConfig()
 	if cfg != nil {
 		config = copyConfig(*cfg)
@@ -181,7 +188,7 @@ func clientConfig(cfg *ClientConfig) (ClientConfig, error) {
 		return ClientConfig{}, err
 	}
 	config.BaseURL = strings.TrimRight(config.BaseURL, "/")
-	return config, nil
+	return resolveConfigEnvironment(config, vars)
 }
 
 // copyConfig returns cfg with its pointer fields copied.
@@ -198,6 +205,10 @@ func (c *TradeSmart) ClientID() string { return c.clientID }
 
 // Config returns a copy of the client's configuration; changing it changes nothing in the client.
 func (c *TradeSmart) Config() ClientConfig { return copyConfig(c.cfg) }
+
+// Environment returns the environment the client was built for, EnvironmentProduction or EnvironmentSandbox
+// (never "not set"); it never changes.
+func (c *TradeSmart) Environment() Environment { return c.cfg.Environment.orProduction() }
 
 // AccessToken returns a copy of the token when it was set as an AccessToken (by Options.Token, SetToken,
 // GenerateSession or a saved login), else nil (no token, or one set as text).
@@ -242,25 +253,30 @@ func (c *TradeSmart) SetToken(t AccessToken) error {
 // or expired one (nothing is sent then).
 func (c *TradeSmart) bearer(endpoint string) (string, error) {
 	c.tokenMu.RLock()
-	text, token, reason := c.tokenText.Reveal(), c.token, c.missingTokenReason
+	text, token, missing := c.tokenText.Reveal(), c.token, c.missingToken
 	c.tokenMu.RUnlock()
 	if token != nil {
 		value := token.Value().Reveal()
 		if value != "" && c.cfg.CheckTokenExpiry && token.IsExpired(time.Now()) {
 			return "", authenticationError("Access token expired at "+tokenTimeText(token.ExpiresAt())+
-				" (tokens are valid until 06:00 IST); log in again: "+loginHint, endpoint)
+				" (tokens are valid until 06:00 IST); log in again: "+loginHintOf(c.cfg.Environment), endpoint)
 		}
 		text = value
 	}
 	if text != "" {
 		return text, nil
 	}
-	if reason != "" {
-		return "", authenticationError("No access token set: "+reason+"; "+loginHint+", or call GenerateSession",
-			endpoint)
+	if missing.problem != "" {
+		// The notes come last, and the login command is named once (contract section 6.8).
+		return "", authenticationError("No access token set: "+missing.problem+missing.tail+", or call GenerateSession"+
+			missing.note, endpoint)
 	}
-	return "", authenticationError("No access token set; call GenerateSession or SetAccessToken, or "+loginHint+
-		" and build the client with FromEnv", endpoint)
+	build := "FromEnv"
+	if c.cfg.Environment == EnvironmentSandbox {
+		build = "FromEnv and Config.Environment = EnvironmentSandbox (or TRADESMART_ENVIRONMENT=sandbox)"
+	}
+	return "", authenticationError("No access token set; call GenerateSession or SetAccessToken, or "+loginHintOf(c.cfg.Environment)+
+		" and build the client with "+build, endpoint)
 }
 
 // authenticationError is a client-side *AuthenticationError (no HTTP status).
@@ -310,7 +326,7 @@ func (c *TradeSmart) GenerateSession(ctx context.Context, code string) (AccessTo
 	}
 	token, err := call(ctx, c, spec)
 	if err != nil {
-		return AccessToken{}, sessionError(err)
+		return AccessToken{}, sessionError(err, authNote(c.cfg, false))
 	}
 	if err := c.SetToken(token); err != nil {
 		return AccessToken{}, err
@@ -318,8 +334,9 @@ func (c *TradeSmart) GenerateSession(ctx context.Context, code string) (AccessTo
 	return token, nil
 }
 
-// sessionError is the error of a failed GenerateSession (contract section 6.3).
-func sessionError(err error) error {
+// sessionError is the error of a failed GenerateSession (contract section 6.3); a refusal the server sent ends
+// with note, the client's environment note (contract section 4.2).
+func sessionError(err error, note string) error {
 	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 		return err
 	}
@@ -332,7 +349,7 @@ func sessionError(err error) error {
 		if pyStrip(api.Emsg) != "" {
 			message = genAcsTok + " failed: " + api.Emsg
 		}
-		failed := authenticationError(message, api.Endpoint)
+		failed := authenticationError(message+note, api.Endpoint)
 		failed.HTTPStatus, failed.Emsg, failed.RequestTime, failed.Raw = api.HTTPStatus, api.Emsg, api.RequestTime, api.Raw
 		return failed
 	case errors.As(err, &unknown):
@@ -417,8 +434,10 @@ func (c *TradeSmart) parseContext(endpoint string) *parseContext {
 	}
 }
 
-// String shows the client id only.
-func (c *TradeSmart) String() string { return "TradeSmart(client_id=" + c.clientID + ")" }
+// String shows the client id and the environment (in both environments) and nothing else.
+func (c *TradeSmart) String() string {
+	return "TradeSmart(client_id=" + c.clientID + ", environment=" + string(c.Environment()) + ")"
+}
 
 // GoString is String, so %#v never shows a token or key either.
 func (c *TradeSmart) GoString() string { return c.String() }
@@ -428,7 +447,15 @@ func (c *TradeSmart) Format(f fmt.State, _ rune) {
 	_, _ = f.Write([]byte(c.String()))
 }
 
-// LogValue logs the client id only.
+// LogValue logs the client id and the environment only.
 func (c *TradeSmart) LogValue() slog.Value {
-	return slog.GroupValue(slog.String("client_id", c.clientID))
+	return slog.GroupValue(slog.String("client_id", c.clientID), slog.String("environment", string(c.Environment())))
+}
+
+// missingToken is why a FromEnv client has no usable token (never secret), in three parts so the error of
+// its first authenticated call keeps the rules of contract section 6.8: problem; tail, "; " and the login
+// hint, or only the other SDKs' commands when problem already names this SDK's login command; note, the
+// variable note or the sandbox login pointer (with its leading space) or "", always at the very end.
+type missingToken struct {
+	problem, tail, note string
 }

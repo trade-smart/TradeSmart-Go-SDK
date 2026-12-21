@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: SDK version (the module version in your go.mod)
-      placeholder: "v2.2.0"
+      placeholder: "v2.3.0"
     validations:
       required: true
   - type: input
@@ -18,7 +18,7 @@ body:
     attributes:
       label: Go version and operating system
       description: The SDK supports Go 1.26 and later (`go version` shows it).
-      placeholder: "go1.27.4 linux/amd64 on Ubuntu 24.04"
+      placeholder: "go1.27.5 linux/amd64 on Ubuntu 24.04"
     validations:
       required: true
   - type: textarea

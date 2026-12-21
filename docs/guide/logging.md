@@ -27,7 +27,7 @@ them:
 
 | `logger` | What |
 | --- | --- |
-| `tradesmart` | reply shapes the SDK does not know (WARNING, never a value) |
+| `tradesmart` | reply shapes the SDK does not know (WARNING, never a value); one INFO line when a sandbox client or stream is built, `sandbox environment: REST host <host>` (nothing in production); one WARNING per field when a production client or stream has an address on the sandbox host, `environment 'production' uses the sandbox host in base_url; ...` (see [The sandbox](sandbox.md)) |
 | `tradesmart.transport` | each request, its HTTP status and retries (DEBUG); a client built with a plain `http://` URL to a host other than loopback (WARN `unencrypted connection`, attribute `url_kind`: a comma-separated list such as `rest,authorize`); each client-side rate-limit wait (DEBUG `rate limit wait`, attributes `endpoint` and `wait`); with `LogPayloads`, redacted bodies |
 | `tradesmart.orders` | one line per order write: `accepted`, `rejected`, `not_sent` or `unknown`; a WARNING for `unknown` |
 | `tradesmart.stream` | a stream built with a plain `ws://` or `http://` URL to a host other than loopback (WARN `unencrypted connection`, attribute `url_kind`: a comma-separated list such as `stream,script_master`); connects, reconnects, heartbeats, backlog merging, handler panics (ERROR) |

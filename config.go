@@ -93,6 +93,13 @@ type ClientConfig struct {
 	// InstrumentsDir is the script-master folder when no destination is given; "" for the user cache
 	// folder. A leading ~ is expanded.
 	InstrumentsDir string
+	// Environment is the TradeSmart environment: EnvironmentProduction, EnvironmentSandbox, or "" (not set).
+	// When not set, FromEnv and StreamFromEnv read TRADESMART_ENVIRONMENT and every other constructor means
+	// production. In the sandbox every address left at its production default is replaced by the sandbox
+	// address, and the production host is refused in BaseURL, WsURL and AuthorizeURL. Ask for the sandbox
+	// with this field; never set the sandbox addresses by hand. A configuration read back from a client
+	// (Config) has it set and keeps its addresses.
+	Environment Environment
 }
 
 // DefaultConfig returns every default of the contract. Each call returns a fresh value.
@@ -229,6 +236,9 @@ func (c ClientConfig) check(bad map[string]bool) error {
 	if bad["instruments_dir"] || (c.InstrumentsDir != "" && isBlankText(c.InstrumentsDir)) {
 		return fail("instruments_dir must be a non-empty path or nil")
 	}
+	if bad["environment"] || !c.Environment.valid() {
+		return fail("environment must be 'production' or 'sandbox'")
+	}
 	return nil
 }
 
@@ -280,6 +290,8 @@ func (c ClientConfig) String() string {
 			} else {
 				b.WriteString(strconv.Itoa(*value))
 			}
+		case Environment:
+			b.WriteString(strconv.Quote(string(value)))
 		case string:
 			if name == "AlgoID" && value != "" {
 				value = "***"
@@ -315,6 +327,7 @@ const (
 	kindCount
 	kindNullableCount
 	kindMode
+	kindEnvironment
 )
 
 // configSettings maps each contract name to its kind and field (immutable table).
@@ -351,6 +364,7 @@ var configSettings = map[string]struct {
 	"script_master_recheck_minutes": {kindCount, func(c *ClientConfig) any { return &c.ScriptMasterRecheckMinutes }},
 	"reconnect_max_attempts":        {kindNullableCount, func(c *ClientConfig) any { return &c.ReconnectMaxAttempts }},
 	"rate_limit_mode":               {kindMode, func(c *ClientConfig) any { return &c.RateLimitMode }},
+	"environment":                   {kindEnvironment, func(c *ClientConfig) any { return &c.Environment }},
 }
 
 // ConfigFromMap builds a ClientConfig from DefaultConfig and untyped values keyed by the contract's
@@ -362,6 +376,7 @@ var configSettings = map[string]struct {
 // string and a flag a bool; algo_id, instruments_dir and reconnect_max_attempts may be nil. An unknown
 // name fails with "unknown setting <name>"; a wrong type or an invalid value fails with a
 // *ConfigurationError that names the setting and never shows the value. A trailing slash of base_url is stripped.
+// environment is text ("production" or "sandbox", exactly); nil means not set, and "" is refused.
 func ConfigFromMap(values map[string]any) (ClientConfig, error) {
 	cfg := DefaultConfig()
 	bad := map[string]bool{}
@@ -430,6 +445,21 @@ func setConfigValue(kind configKind, field any, value any) bool {
 			*field.(**int) = &n
 		}
 		return ok
+	case kindEnvironment:
+		// nil is not set; a present "" is refused like any other bad value (only the struct's zero value means
+		// not set); other text is kept as given so check refuses an unknown value.
+		switch m := value.(type) {
+		case nil:
+			*field.(*Environment) = ""
+			return true
+		case string:
+			*field.(*Environment) = Environment(m)
+			return m != ""
+		case Environment:
+			*field.(*Environment) = m
+			return m != ""
+		}
+		return false
 	case kindMode:
 		switch m := value.(type) {
 		case string:

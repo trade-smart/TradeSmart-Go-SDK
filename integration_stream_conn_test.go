@@ -10,6 +10,8 @@ import (
 	"testing"
 	"testing/synctest"
 	"time"
+
+	"github.com/coder/websocket"
 )
 
 // The connect frame of the test engine.
@@ -55,8 +57,8 @@ func TestStreamConnectsAndAuthenticatesOverLoopback(t *testing.T) {
 	if got := srv.conn(0).received(); got[0] != testConnectFrame {
 		t.Errorf("connect frame %s", got[0])
 	}
-	if agents := srv.userAgents(); !slices.Equal(agents, []string{"tradesmart-go/2.2.0"}) {
-		t.Errorf("User-Agent %q, want tradesmart-go/2.2.0", agents)
+	if agents := srv.userAgents(); !slices.Equal(agents, []string{"tradesmart-go/2.3.0"}) {
+		t.Errorf("User-Agent %q, want tradesmart-go/2.3.0", agents)
 	}
 	if err := e.close(context.Background()); err != nil {
 		t.Fatalf("close: %v", err)
@@ -177,6 +179,10 @@ func TestStreamAckRejectedIsAnAuthenticationError(t *testing.T) {
 		var auth *AuthenticationError
 		if !errors.As(err, &auth) || auth.Endpoint != "WebSocket" || !strings.Contains(err.Error(), "rejected") {
 			t.Fatalf("connect = %v, want an *AuthenticationError for WebSocket", err)
+		}
+		// It names the stream's environment and host (contract section 4.2).
+		if want := " (this stream: production, " + displayHost(srv.url) + ")"; !strings.HasSuffix(err.Error(), want) {
+			t.Errorf("connect = %q, want it to end with %q", err, want)
 		}
 		if strings.Contains(err.Error(), testToken) {
 			t.Error("the error holds the token")
@@ -361,6 +367,35 @@ func TestStreamReconnectsWithBackoffAndResubscribes(t *testing.T) {
 		}
 		noTokenInLogs(t, logs)
 	})
+}
+
+func TestStreamNormalCloseByTheServerNamesTheLikelySecondStream(t *testing.T) {
+	checkNoLeaks(t)
+	for _, tc := range []struct {
+		code websocket.StatusCode
+		want string
+	}{
+		{websocket.StatusNormalClosure, "WebSocket connection closed by the server (code 1000); reconnecting. " +
+			"If this repeats, another stream is probably using this login: " +
+			"TradeSmart keeps only the newest stream connection of a login"},
+		{websocket.StatusGoingAway, "WebSocket connection lost; reconnecting"},
+	} {
+		synctest.Test(t, func(t *testing.T) {
+			srv := newPipeWSServer(t)
+			e, _, logs := newTestEngine(t, srv, nil)
+			connectOrFail(t, e)
+			synctest.Wait()
+			srv.conn(0).sendClose(tc.code)
+			time.Sleep(5 * time.Second)
+			synctest.Wait()
+			if e.reconnectCount() != 1 {
+				t.Errorf("code %d: reconnectCount %d, want 1", tc.code, e.reconnectCount())
+			}
+			if got := logs.of(logStream, slog.LevelWarn); !slices.Equal(got, []string{tc.want}) {
+				t.Errorf("code %d: warnings %q, want %q", tc.code, got, tc.want)
+			}
+		})
+	}
 }
 
 func TestStreamSubscriptionMadeWhileReconnectingIsSentOnce(t *testing.T) {

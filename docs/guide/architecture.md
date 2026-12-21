@@ -35,7 +35,7 @@ The root package's files, grouped by what they do:
 | --- | --- |
 | Package documentation and version | `doc.go`, `version.go` |
 | Client and calls | `tradesmart.go`, `options.go`, `engine.go`, `request.go`, `outcomelog.go` |
-| Configuration and credentials | `config.go`, `urlwarn.go`, `credentials.go`, `environment.go`, `secret.go`, `accesstoken.go`, `auth.go`, `tokenstore.go`, `tokenstore_unix.go`, `tokenstore_windows.go`, `keyfile.go` |
+| Configuration and credentials | `config.go`, `urlwarn.go`, `credentials.go`, `environment.go`, `sandbox.go`, `secret.go`, `accesstoken.go`, `auth.go`, `tokenstore.go`, `tokenstore_unix.go`, `tokenstore_windows.go`, `keyfile.go` |
 | Requests | `jdata.go`, `requestnames.go`, `payload.go`, `price.go`, `roundtotick.go`, `timeinput.go` |
 | Replies | `classify.go`, `rejections.go`, `successwords.go`, `jsontree.go`, `rawobject.go`, `decimals.go`, `fieldtypes.go`, `modelsupport.go` |
 | Models and enums (generated) | `models_gen.go`, `enums_gen.go`, `stream_messages_gen.go` |

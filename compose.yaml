@@ -9,6 +9,7 @@
 #   docker compose run --rm go126 go test -race ./...                 # Go 1.26 floor
 #   docker compose run --rm deps govulncheck ./...                    # known vulnerabilities (needs network)
 #   docker compose run --rm --service-ports login --client-id <ID>   # browser login (tradesmart login), saved for every SDK
+#   docker compose run --rm --service-ports login --sandbox --client-id <ID>   # the same for the sandbox
 #   docker compose run --rm dev go run ./cmd/tradesmart token-path    # the token file path (inside the container)
 #   docker compose run --rm -e TRADESMART_LIVE_TESTS=1 live           # opt-in read-only live suite (after logging in)
 #   docker compose run --rm dev go vet -tags live ./tests/live/...    # the live suite builds (no network, nothing live)
@@ -16,7 +17,7 @@
 #   docker compose run --rm dev go vet -tags livedriver ./...                      # the live-order driver builds and vets
 #   docker compose run --rm dev go test -race -tags livedriver ./...                # its offline tests (offline broker, loopback)
 #   docker compose run --rm dev sh -c "CGO_ENABLED=0 go build -tags livedriver -trimpath -o bin/livedriver ./tests/livedriver"
-#                                                                     # the live-order driver the harness starts (static)
+#                                                                     # the live-order driver, static (the harness builds and stores its own copy)
 #   docker compose run --rm dev sh -c "CGO_ENABLED=0 go build -tags livedriver -trimpath -o bin/livedriver-offline ./tests/livedriver/offline"
 #                                                                     # its offline twin, for the harness's offline tests
 # One test:
@@ -88,7 +89,7 @@ x-go127: &go127
     context: .
     args:
       GO: "1.27"
-  image: tradesmart-go-dev:1.27.4
+  image: tradesmart-go-dev:1.27.5
 
 services:
   # Fills the module cache volume and checks it against go.sum (with network). Also runs govulncheck:
@@ -113,7 +114,7 @@ services:
       context: .
       args:
         GO: "1.26"
-    image: tradesmart-go-dev:1.26.11
+    image: tradesmart-go-dev:1.26.12
     network_mode: none
     environment: *test-env
 
@@ -137,9 +138,13 @@ services:
 
   # The browser login (the tradesmart command) with an automatic redirect, saved in the shared login volume:
   #   docker compose run --rm --service-ports login --client-id <ID>
+  #   docker compose run --rm --service-ports login --sandbox --client-id <ID>   (the sandbox login)
+  # The container sees only the variables listed under environment below (TRADESMART_ENVIRONMENT and the
+  # sandbox client id, keys and token included); no token-file variable is passed, since it would name a
+  # path inside the container: leave it unset for the Docker login.
   # The port is published on the host's loopback only (never 0.0.0.0); the redirect URL registered with
   # TradeSmart stays http://127.0.0.1:8080/callback. Remove the login with
-  #   docker compose run --rm --entrypoint go login run ./cmd/tradesmart logout   (add --forget-keys for the keys)
+  #   docker compose run --rm --entrypoint go login run ./cmd/tradesmart logout   (add --sandbox for the sandbox login, --forget-keys for the keys)
   login:
     <<: [*sdk, *go127]
     volumes:
@@ -156,6 +161,11 @@ services:
       TRADESMART_CLIENT_ID:
       TRADESMART_APP_KEY:
       TRADESMART_SECRET_KEY:
+      TRADESMART_ENVIRONMENT:
+      TRADESMART_SANDBOX_CLIENT_ID:
+      TRADESMART_SANDBOX_APP_KEY:
+      TRADESMART_SANDBOX_SECRET_KEY:
+      TRADESMART_SANDBOX_ACCESS_TOKEN:
     entrypoint: ["go", "run", "./cmd/tradesmart", "login", "--listen-host", "0.0.0.0"]
 
 volumes:

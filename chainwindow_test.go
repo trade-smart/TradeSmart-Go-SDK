@@ -1,7 +1,6 @@
 package tradesmart
 
 import (
-	"strings"
 	"testing"
 	"time"
 )
@@ -57,7 +56,7 @@ func TestSeriesContractsSkipsUnusableRows(t *testing.T) {
 	}
 }
 
-func TestSeriesContractsReadsTheBFOStrikeColumnAndPointsSENSEXToBSXOPT(t *testing.T) {
+func TestSeriesContractsReadsTheBFOStrikeColumn(t *testing.T) {
 	index := buildRowIndex([]map[string]string{
 		optionRow("BFO", "1", "BSXOPT", "03-DEC-2026", "CE", "Strike", "80000"),
 		optionRow("BFO", "2", "BANKEX", "03-DEC-2026", "CE", "Strike", "60000"),
@@ -67,18 +66,6 @@ func TestSeriesContractsReadsTheBFOStrikeColumnAndPointsSENSEXToBSXOPT(t *testin
 	series, err := seriesContracts(index, "BFO", "BSXOPT", nil, now)
 	if err != nil || len(series.contracts) != 1 || series.contracts[0].strike.String() != "80000" {
 		t.Fatalf("series %+v, %v", series, err)
-	}
-	_, err = seriesContracts(index, "BFO", "SENSEX", nil, now)
-	want := `no option contracts for symbol "SENSEX" on BFO expiring the nearest unexpired expiry; option symbols ` +
-		`of BFO starting with "S": SBIN; on BFO the SENSEX options are filed under Symbol BSXOPT`
-	if err == nil || err.Error() != want {
-		t.Fatalf("err = %v\nwant %s", err, want)
-	}
-	day := time.Date(2026, 12, 10, 0, 0, 0, 0, IST)
-	_, err = seriesContracts(index, "BFO", "BSXOPT", &day, now)
-	if err == nil || !strings.Contains(err.Error(), "expiring 2026-12-10; option symbols of BFO starting with \"B\": BANKEX, BSXOPT") ||
-		strings.Contains(err.Error(), "SENSEX") {
-		t.Fatalf("err = %v", err)
 	}
 }
 

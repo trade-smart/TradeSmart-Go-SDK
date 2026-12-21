@@ -44,7 +44,7 @@ func TestConformanceTokenFile(t *testing.T) {
 				issued := mustTime(t, issuedText.(string))
 				login := storedLogin{ClientID: syntheticClientID, AccessToken: NewSecret(tokenValue), IssuedAt: issued,
 					ExpiresAt: nextExpiry(issued)}
-				if err := writeTokenFile(path, login, hostPlatform()); err != nil {
+				if err := writeTokenFile(path, login, hostPlatform(), EnvironmentProduction); err != nil {
 					t.Fatal(err)
 				}
 				data, err := os.ReadFile(path)
@@ -67,7 +67,7 @@ func TestConformanceTokenFile(t *testing.T) {
 				expiresText, _ := input.Get("expires_at")
 				writeRawTokenFile(t, path, map[string]any{"client_id": syntheticClientID, "access_token": tokenValue,
 					"issued_at": issuedText, "expires_at": expiresText})
-				login, err := readTokenFile(path, time.Now(), hostPlatform())
+				login, err := readTokenFile(path, time.Now(), hostPlatform(), EnvironmentProduction)
 				if wantErr, ok := expected.Get("error"); ok {
 					var ce *ConfigurationError
 					if wantErr != "invalid" || !errors.As(err, &ce) {

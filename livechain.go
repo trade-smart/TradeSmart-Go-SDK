@@ -84,8 +84,8 @@ type LiveOptionChain struct {
 
 // OptionChain watches one option series live (contract section 9.9): its contracts from the script master of
 // exchange (downloaded or reused like a client's, into the same instruments folder), its values from the
-// touchline messages; no REST request is ever sent. symbol is the script master's Symbol (NIFTY; the SENSEX
-// options on BFO are BSXOPT), compared trimmed and ignoring case. opts must give Strike, Underlying or both.
+// touchline messages; no REST request is ever sent. symbol is the script master's Symbol (NIFTY; on BFO
+// the common name, SENSEX, or the code in the file, BSXOPT), compared trimmed and ignoring case. opts must give Strike, Underlying or both.
 //
 // OptionChain returns once the contracts are read and the first window is subscribed (with no Strike: once
 // the underlying is subscribed, or, when the stream already holds it with a known price, once that first

@@ -49,6 +49,19 @@ registered and sent on (re)connect; after a reconnect every subscription is sent
 1000 subscriptions is a `*SubscriptionLimitError` (nothing sent); an invalid key a
 `*RequestValidationError` that names the key's position, never its value.
 
+**Use one stream per login.** TradeSmart keeps only the newest stream connection of a login: when a
+second one opens, in the same program or in another, the server closes the first. Both streams then
+reconnect and close each other again and again, and each misses updates meanwhile. Run one stream and
+share its data. The 1,000 subscriptions are therefore in practice the limit of the whole login. The
+sign is this WARN of the logger `tradesmart.stream`, repeated:
+
+```text
+WebSocket connection closed by the server (code 1000); reconnecting. If this repeats, another stream is probably using this login: TradeSmart keeps only the newest stream connection of a login
+```
+
+No log line appears until you set up logging ([Logging](logging.md)); without it, the sign is a reconnect
+count (`ReconnectCount()`) that keeps rising.
+
 A subscribe call returns once the subscription is recorded and its frame queued for sending (or,
 while the stream is not connected, registered for the next connect), not when TradeSmart has applied
 it. An order subscription gets no acknowledgement at all (TradeSmart sends none), so an order placed
@@ -195,7 +208,9 @@ if lp, ok := fields["lp"]; ok {
 stream's touchline messages and no REST requests after the script master is read. Give `Strike`, or
 `Underlying` (its key, such as `"NSE|26000"`) to centre on its price; `AutoRecenter` moves the window
 when the underlying is at least 2 listed strikes away, at most once per 5 seconds. `Expiry` defaults to
-the nearest expiry that has not closed.
+the nearest expiry that has not closed. `symbol` is the script master's `Symbol` (`NIFTY`, `BANKNIFTY`); on
+BFO the common name works too: `SENSEX`, `BANKEX` or a BSE stock's name, as well as the code in the file
+(`BSXOPT`).
 
 ```go
 chain, err := stream.OptionChain(ctx, tradesmart.ExchangeNFO, "NIFTY", &tradesmart.OptionChainOptions{

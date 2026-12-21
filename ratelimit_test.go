@@ -360,6 +360,41 @@ func TestRateLimitQuotesAndTPSeriesGroups(t *testing.T) {
 	})
 }
 
+// takeSpread acquires n slots of group at 50 a second (never the per-second window), each at once.
+func takeSpread(t *testing.T, r *rateLimiter, group, endpoint string, n int) {
+	t.Helper()
+	for i := range n {
+		if i > 0 {
+			time.Sleep(20 * time.Millisecond)
+		}
+		if err := r.acquire(context.Background(), group, endpoint); err != nil {
+			t.Fatalf("call %d of %s: %v", i+1, group, err)
+		}
+	}
+}
+
+func TestRateLimitTPSeriesAllows500PerMinute(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		r := newRateLimiter(configWith(func(c *ClientConfig) { c.RateLimitMode = RateLimitRaise }), sdkLog{})
+		takeSpread(t, r, rateGroupTPSeries, "TPSeries", 500)
+		time.Sleep(time.Second)
+		err := r.acquire(context.Background(), rateGroupTPSeries, "TPSeries")
+		wantClientRateLimit(t, err, "TPSeries", "client-side rate limit for tpseries (500 per minute)",
+			49020*time.Millisecond) // the first call (t=0) leaves the window at 60 s; now is 10.98 s
+	})
+}
+
+func TestRateLimitQuotesStillAllow1000PerMinute(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		r := newRateLimiter(configWith(func(c *ClientConfig) { c.RateLimitMode = RateLimitRaise }), sdkLog{})
+		takeSpread(t, r, rateGroupQuotes, "GetQuotes", 1000)
+		time.Sleep(time.Second)
+		err := r.acquire(context.Background(), rateGroupQuotes, "GetQuotes")
+		wantClientRateLimit(t, err, "GetQuotes", "client-side rate limit for quotes (1000 per minute)",
+			39020*time.Millisecond) // now is 20.98 s
+	})
+}
+
 func TestRateLimitGroupsAreIndependent(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		r := newRateLimiter(DefaultConfig(), sdkLog{})

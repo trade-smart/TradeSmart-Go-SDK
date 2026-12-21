@@ -35,7 +35,7 @@ func TestNewStreamShowsNoToken(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = s.Close() }()
-	want := "TradeSmartStream(client_id=SYNTH01, state=DISCONNECTED)"
+	want := "TradeSmartStream(client_id=SYNTH01, environment=production, state=DISCONNECTED)"
 	for _, got := range []string{s.String(), fmt.Sprintf("%v", s), fmt.Sprintf("%+v", s), fmt.Sprintf("%#v", s)} {
 		if got != want {
 			t.Errorf("formatted %q, want %q", got, want)

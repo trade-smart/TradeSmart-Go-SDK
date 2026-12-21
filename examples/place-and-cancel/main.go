@@ -6,6 +6,10 @@
 //
 //	go run ./examples/place-and-cancel -symbol SBIN-EQ -token 3045           # a dry run
 //	go run ./examples/place-and-cancel -symbol SBIN-EQ -token 3045 -place    # sends the order
+//
+// Try it in the sandbox first (TradeSmart's test environment, not your live account): run
+// `tradesmart login --sandbox` once, then run this with TRADESMART_ENVIRONMENT=sandbox set in the same
+// shell (see docs/guide/sandbox.md). The first line it prints names the environment.
 package main
 
 import (
@@ -33,6 +37,8 @@ func main() {
 		log.Fatal(err)
 	}
 	defer func() { _ = client.Close() }()
+	// Before anything is sent: which account the orders go to.
+	fmt.Printf("Environment: %s (REST %s)\n", client.Environment(), client.Config().BaseURL)
 
 	// A limit price far from the market: half the last price, on the instrument's tick grid.
 	quote, err := client.Quote(ctx, tradesmart.ExchangeNSE, *token)

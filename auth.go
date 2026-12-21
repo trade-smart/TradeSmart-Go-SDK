@@ -25,8 +25,18 @@ func ComputeChecksum(appKey, secretKey, code string) (string, error) {
 // BuildAuthorizeURL returns the login page address the user opens in a browser (contract section 6.1):
 // cfg.AuthorizeURL followed by ?client_id= and the app key, percent-encoded (every byte other than
 // A-Z a-z 0-9 - . _ ~ is encoded). An empty app key, one that is not valid UTF-8, or an AuthorizeURL that is
-// not an http:// or https:// address is a *ConfigurationError.
+// not an http:// or https:// address is a *ConfigurationError. The configuration's environment is resolved first
+// (as a client does): in the sandbox an AuthorizeURL left at its production default becomes
+// SandboxAuthorizeURL, and the production host is refused; an unknown Environment is refused.
 func BuildAuthorizeURL(cfg ClientConfig, appKey string) (string, error) {
+	if !cfg.Environment.valid() {
+		return "", newConfigurationError("environment must be 'production' or 'sandbox'")
+	}
+	// The environment decides the address: a sandbox config never gets the production login page.
+	cfg, err := resolveConfigEnvironment(cfg, nil)
+	if err != nil {
+		return "", err
+	}
 	if !strings.HasPrefix(cfg.AuthorizeURL, "http://") && !strings.HasPrefix(cfg.AuthorizeURL, "https://") {
 		return "", newConfigurationError("authorize_url must start with http:// or https://")
 	}

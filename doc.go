@@ -7,6 +7,11 @@
 // Buildup), and RunCommand is the tradesmart login command (cmd/tradesmart) as a function. The package
 // tradesmarttest is an offline broker for testing code that uses the SDK.
 //
+// TradeSmart's sandbox, a test environment with its own login and account, is reached with
+// ClientConfig.Environment set to EnvironmentSandbox (or TRADESMART_ENVIRONMENT=sandbox, read by FromEnv,
+// FromEnvWith, StreamFromEnv and the login command only) and `tradesmart login --sandbox`; Environment() on a
+// client or stream reports which environment it uses.
+//
 // The client methods take a [context.Context] first and return a value and an error. Prices and money are
 // [github.com/shopspring/decimal.Decimal] values, never floating-point numbers. State-changing calls
 // (placing, modifying and cancelling orders, GTT and OCO alerts) are never retried: when the outcome is not

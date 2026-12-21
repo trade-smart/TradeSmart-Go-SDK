@@ -138,7 +138,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           cache: false
       # The runner's Go is the newest Go the Dockerfile pins (its `FROM golang:<version>@` lines): in this
       # repository Dependabot may bump the Dockerfile alone, and this step then fails until go-version
@@ -220,7 +220,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           cache: false
       # The runner's Go is the newest Go the Dockerfile pins (its `FROM golang:<version>@` lines): in this
       # repository Dependabot may bump the Dockerfile alone, and this step then fails until go-version

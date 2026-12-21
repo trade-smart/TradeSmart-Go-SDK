@@ -16,7 +16,7 @@ import (
 //	               ModifyOrder, CancelOrder,       (GTT, OCO and iceberg calls are not counted)
 //	               ExitSNOOrder
 //	quotes         GetQuotes, GetQuotesMultiple    100 / 1 s and 1000 / 60 s
-//	tpseries       TPSeries                        100 / 1 s and 1000 / 60 s
+//	tpseries       TPSeries                        100 / 1 s and 500 / 60 s
 //	option_chain   GetOptionChain                  5 / 1 s and 60 / 60 s (fixed: not a setting)
 //
 // In RateLimitWait mode a call waits until its group's windows allow it; an order call's total wait (place,
@@ -108,7 +108,7 @@ func newRateLimiter(cfg ClientConfig, log sdkLog) *rateLimiter {
 			rateGroupOrders: newRateGroup(rateGroupOrders, true,
 				second(cfg.OrderRateLimitPerSecond), minute(cfg.OrderRateLimitPerMinute)),
 			rateGroupQuotes:      newRateGroup(rateGroupQuotes, false, second(100), minute(1000)),
-			rateGroupTPSeries:    newRateGroup(rateGroupTPSeries, false, second(100), minute(1000)),
+			rateGroupTPSeries:    newRateGroup(rateGroupTPSeries, false, second(100), minute(500)),
 			rateGroupOptionChain: newRateGroup(rateGroupOptionChain, false, second(5), minute(60)),
 		},
 	}

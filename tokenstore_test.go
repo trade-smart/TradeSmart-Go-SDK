@@ -30,7 +30,7 @@ func TestTokenPathFromTheVariable(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			env.vars["TRADESMART_TOKEN_FILE"] = tc.value
-			got, err := resolveTokenPath(env)
+			got, err := resolveTokenPath(env, EnvironmentProduction)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -45,7 +45,7 @@ func TestTokenPathPosixDefaults(t *testing.T) {
 	env := testEnv(t)
 	env.plat = platformPosix
 	delete(env.vars, "TRADESMART_TOKEN_FILE")
-	got, err := resolveTokenPath(env)
+	got, err := resolveTokenPath(env, EnvironmentProduction)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +54,7 @@ func TestTokenPathPosixDefaults(t *testing.T) {
 	}
 	env.vars["XDG_CONFIG_HOME"] = filepath.Join(env.dir, "xdg")
 	env.vars["TRADESMART_TOKEN_FILE"] = "  "
-	got, err = resolveTokenPath(env)
+	got, err = resolveTokenPath(env, EnvironmentProduction)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -62,7 +62,7 @@ func TestTokenPathPosixDefaults(t *testing.T) {
 		t.Errorf("blank override: got %q, want %q", got, want)
 	}
 	delete(env.vars, "XDG_CONFIG_HOME")
-	got, err = resolveTokenPath(env)
+	got, err = resolveTokenPath(env, EnvironmentProduction)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +75,7 @@ func TestTokenPathWindowsDefaults(t *testing.T) {
 	env := testEnv(t)
 	env.plat = platformWindows
 	delete(env.vars, "TRADESMART_TOKEN_FILE")
-	got, err := resolveTokenPath(env)
+	got, err := resolveTokenPath(env, EnvironmentProduction)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +83,7 @@ func TestTokenPathWindowsDefaults(t *testing.T) {
 		t.Errorf("APPDATA: got %q, want %q", got, want)
 	}
 	delete(env.vars, "APPDATA")
-	got, err = resolveTokenPath(env)
+	got, err = resolveTokenPath(env, EnvironmentProduction)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +92,7 @@ func TestTokenPathWindowsDefaults(t *testing.T) {
 		t.Errorf("APPDATA unset: got %q, want %q", got, want)
 	}
 	env.vars["TRADESMART_TOKEN_FILE"] = `~\sub\tok.json`
-	got, err = resolveTokenPath(env)
+	got, err = resolveTokenPath(env, EnvironmentProduction)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -113,7 +113,7 @@ func TestTokenPathNeedsTheHomeFolder(t *testing.T) {
 		delete(env.vars, "XDG_CONFIG_HOME")
 		delete(env.vars, "APPDATA")
 		env.vars["TRADESMART_TOKEN_FILE"] = tc.value
-		_, err := resolveTokenPath(env)
+		_, err := resolveTokenPath(env, EnvironmentProduction)
 		var ce *ConfigurationError
 		if !errors.As(err, &ce) || !strings.Contains(err.Error(), tc.variable+" is not set") {
 			t.Errorf("%v %q: err = %v, want *ConfigurationError naming %s", tc.plat, tc.value, err, tc.variable)
@@ -124,7 +124,7 @@ func TestTokenPathNeedsTheHomeFolder(t *testing.T) {
 func TestTokenPathRefusesANulCharacter(t *testing.T) {
 	env := testEnv(t)
 	env.vars["TRADESMART_TOKEN_FILE"] = "tok\x00secret-part.json"
-	_, err := resolveTokenPath(env)
+	_, err := resolveTokenPath(env, EnvironmentProduction)
 	var ce *ConfigurationError
 	if !errors.As(err, &ce) || strings.Contains(fmt.Sprintf("%v %+v %#v", err, err, err), "secret-part") {
 		t.Fatalf("err = %#v, want *ConfigurationError without the value", err)
@@ -135,7 +135,7 @@ func TestTokenPathRelativeNeedsTheCurrentFolder(t *testing.T) {
 	env := testEnv(t)
 	env.cwd = ""
 	env.vars["TRADESMART_TOKEN_FILE"] = "tok.json"
-	_, err := resolveTokenPath(env)
+	_, err := resolveTokenPath(env, EnvironmentProduction)
 	var ce *ConfigurationError
 	if !errors.As(err, &ce) || !strings.Contains(err.Error(), "cannot find the current folder") {
 		t.Fatalf("err = %v", err)
@@ -149,7 +149,7 @@ func saveLogin(t *testing.T, path, token string) storedLogin {
 	issued := time.Now().Add(-time.Minute).Truncate(time.Second).In(IST)
 	login := storedLogin{ClientID: syntheticClientID, AccessToken: NewSecret(token), IssuedAt: issued,
 		ExpiresAt: nextExpiry(issued)}
-	if err := writeTokenFile(path, login, hostPlatform()); err != nil {
+	if err := writeTokenFile(path, login, hostPlatform(), EnvironmentProduction); err != nil {
 		t.Fatal(err)
 	}
 	return login
@@ -158,7 +158,7 @@ func saveLogin(t *testing.T, path, token string) storedLogin {
 func TestReadTokenFileMissing(t *testing.T) {
 	dir := t.TempDir()
 	for _, path := range []string{filepath.Join(dir, "token.json"), filepath.Join(dir, "no", "such", "token.json")} {
-		login, err := readTokenFile(path, time.Now(), hostPlatform())
+		login, err := readTokenFile(path, time.Now(), hostPlatform(), EnvironmentProduction)
 		if login != nil || err != nil {
 			t.Errorf("%s: %+v, %v; want nil, nil", path, login, err)
 		}
@@ -174,13 +174,13 @@ func TestReadTokenFileRefusesGroupOrOtherAccess(t *testing.T) {
 	if err := os.Chmod(path, 0o644); err != nil { //nolint:gosec // the unsafe mode under test
 		t.Fatal(err)
 	}
-	login, err := readTokenFile(path, time.Now(), platformPosix)
+	login, err := readTokenFile(path, time.Now(), platformPosix, EnvironmentProduction)
 	var ce *ConfigurationError
 	if !errors.As(err, &ce) || login != nil || !strings.Contains(err.Error(), "unsafe permissions") {
 		t.Fatalf("readTokenFile = %+v, %v; want the unsafe-permissions error", login, err)
 	}
 	// Under Windows rules the mode bits are not checked.
-	if login, err := readTokenFile(path, time.Now(), platformWindows); err != nil || login == nil {
+	if login, err := readTokenFile(path, time.Now(), platformWindows, EnvironmentProduction); err != nil || login == nil {
 		t.Errorf("Windows rules: %+v, %v", login, err)
 	}
 }
@@ -189,7 +189,7 @@ func TestReadTokenFileTrimsTheToken(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "token.json")
 	writeRawTokenFile(t, path, map[string]any{"client_id": " " + syntheticClientID + "\n", "access_token": tokenValue + "\r\n",
 		"issued_at": time.Now().In(IST).Format(time.RFC3339), "expires_at": "2099-01-01T06:00:00+05:30"})
-	login, err := readTokenFile(path, time.Now(), hostPlatform())
+	login, err := readTokenFile(path, time.Now(), hostPlatform(), EnvironmentProduction)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -203,7 +203,7 @@ func TestReadTokenFileRefusesAnUnsendableToken(t *testing.T) {
 	for _, token := range []string{"synthetic-tökén-0001", "synthetic token-0001", "synthetic\ttoken-0001"} {
 		writeRawTokenFile(t, path, map[string]any{"client_id": syntheticClientID, "access_token": token,
 			"issued_at": time.Now().In(IST).Format(time.RFC3339), "expires_at": "2099-01-01T06:00:00+05:30"})
-		login, err := readTokenFile(path, time.Now(), hostPlatform())
+		login, err := readTokenFile(path, time.Now(), hostPlatform(), EnvironmentProduction)
 		var ce *ConfigurationError
 		if !errors.As(err, &ce) || login != nil {
 			t.Fatalf("%q: readTokenFile = %+v, %v; want *ConfigurationError", token, login, err)
@@ -252,7 +252,7 @@ func TestReadTokenFileRefusesUnusableFiles(t *testing.T) {
 			} else if err := os.WriteFile(path, tc.content, 0o600); err != nil {
 				t.Fatal(err)
 			}
-			login, err := readTokenFile(path, time.Now(), hostPlatform())
+			login, err := readTokenFile(path, time.Now(), hostPlatform(), EnvironmentProduction)
 			var ce *ConfigurationError
 			if !errors.As(err, &ce) || login != nil {
 				t.Fatalf("readTokenFile = %+v, %v; want *ConfigurationError", login, err)
@@ -272,10 +272,10 @@ func TestReadTokenFileAcceptsAnIssueTimeWithinFiveMinutes(t *testing.T) {
 	now := time.Date(2026, 11, 10, 9, 0, 0, 0, IST)
 	writeRawTokenFile(t, path, map[string]any{"client_id": syntheticClientID, "access_token": tokenValue,
 		"issued_at": "2026-11-10T09:05:00+05:30", "expires_at": "2026-11-11T06:00:00+05:30"})
-	if _, err := readTokenFile(path, now, hostPlatform()); err != nil {
+	if _, err := readTokenFile(path, now, hostPlatform(), EnvironmentProduction); err != nil {
 		t.Errorf("five minutes ahead: %v", err)
 	}
-	if _, err := readTokenFile(path, now.Add(-time.Second), hostPlatform()); err == nil {
+	if _, err := readTokenFile(path, now.Add(-time.Second), hostPlatform(), EnvironmentProduction); err == nil {
 		t.Error("five minutes and a second ahead was accepted")
 	}
 }
@@ -285,7 +285,7 @@ func TestReadTokenFileRefusesADirectory(t *testing.T) {
 	if err := os.Mkdir(path, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	_, err := readTokenFile(path, time.Now(), hostPlatform())
+	_, err := readTokenFile(path, time.Now(), hostPlatform(), EnvironmentProduction)
 	var ce *ConfigurationError
 	if !errors.As(err, &ce) || !strings.Contains(err.Error(), "is empty or not a regular file") {
 		t.Fatalf("err = %v", err)
@@ -297,7 +297,7 @@ func TestReadTokenFileRefusesADirectory(t *testing.T) {
 func TestWriteTokenFileRoundTrip(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "new", "tradesmart", "token.json")
 	login := saveLogin(t, path, tokenValue)
-	got, err := readTokenFile(path, time.Now(), hostPlatform())
+	got, err := readTokenFile(path, time.Now(), hostPlatform(), EnvironmentProduction)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -323,7 +323,7 @@ func TestWriteTokenFileOverwrites(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "token.json")
 	saveLogin(t, path, "synthetic-old-token")
 	saveLogin(t, path, tokenValue)
-	got, err := readTokenFile(path, time.Now(), hostPlatform())
+	got, err := readTokenFile(path, time.Now(), hostPlatform(), EnvironmentProduction)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -338,7 +338,7 @@ func TestWriteTokenFileFormat(t *testing.T) {
 	issued := time.Date(2026, 11, 10, 9, 15, 30, 999_999_999, IST)
 	login := storedLogin{ClientID: "SYNTHé\"\\", AccessToken: NewSecret(tokenValue), IssuedAt: issued,
 		ExpiresAt: nextExpiry(issued)}
-	if err := writeTokenFile(path, login, hostPlatform()); err != nil {
+	if err := writeTokenFile(path, login, hostPlatform(), EnvironmentProduction); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(path)
@@ -358,16 +358,16 @@ func TestWriteTokenFileEscapesAsPythonDoes(t *testing.T) {
 	clientID := "S\b\f\x01\x7f\U0001F600"
 	issued := time.Date(2026, 11, 10, 9, 15, 30, 0, IST)
 	login := storedLogin{ClientID: clientID, AccessToken: NewSecret(tokenValue), IssuedAt: issued, ExpiresAt: nextExpiry(issued)}
-	data := encodeTokenFile(login)
+	data := encodeTokenFile(login, EnvironmentProduction)
 	bs := "\\"
 	want := `{"client_id": "S` + bs + "b" + bs + "f" + bs + "u0001" + bs + "u007f" + bs + "ud83d" + bs + `ude00", `
 	if !strings.HasPrefix(string(data), want) {
 		t.Errorf("file = %s\nwant prefix %s", data, want)
 	}
-	if err := writeTokenFile(path, login, hostPlatform()); err != nil {
+	if err := writeTokenFile(path, login, hostPlatform(), EnvironmentProduction); err != nil {
 		t.Fatal(err)
 	}
-	got, err := readTokenFile(path, issued, hostPlatform())
+	got, err := readTokenFile(path, issued, hostPlatform(), EnvironmentProduction)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -382,7 +382,7 @@ func TestWriteTokenFileFailureLeavesNoFile(t *testing.T) {
 	injected := errors.New("injected failure")
 	var tempSeen string
 	err := writePrivateFile(path, encodeTokenFile(storedLogin{ClientID: syntheticClientID, AccessToken: NewSecret(tokenValue),
-		IssuedAt: time.Now(), ExpiresAt: time.Now()}), hostPlatform(), func(temp string) error {
+		IssuedAt: time.Now(), ExpiresAt: time.Now()}, EnvironmentProduction), hostPlatform(), func(temp string) error {
 		tempSeen = temp
 		info, err := os.Stat(temp)
 		if err != nil {
@@ -409,7 +409,7 @@ func TestWriteTokenFileFailureKeepsTheOldFile(t *testing.T) {
 	if err == nil {
 		t.Fatal("the injected failure was lost")
 	}
-	got, err := readTokenFile(path, time.Now(), hostPlatform())
+	got, err := readTokenFile(path, time.Now(), hostPlatform(), EnvironmentProduction)
 	if err != nil || got.AccessToken.Reveal() != "synthetic-old-token" {
 		t.Fatalf("old file: %+v, %v", got, err)
 	}
@@ -426,7 +426,7 @@ func TestWriteTokenFileRenameFailureRemovesTheTempFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := writeTokenFile(path, storedLogin{ClientID: syntheticClientID, AccessToken: NewSecret(tokenValue),
-		IssuedAt: time.Now(), ExpiresAt: time.Now()}, hostPlatform()); err == nil {
+		IssuedAt: time.Now(), ExpiresAt: time.Now()}, hostPlatform(), EnvironmentProduction); err == nil {
 		t.Fatal("a rename over a folder succeeded")
 	} else if strings.Contains(fmt.Sprintf("%v %+v %#v", err, err, err), tokenValue) {
 		t.Errorf("the error shows the token: %v", err)

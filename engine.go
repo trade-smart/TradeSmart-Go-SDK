@@ -148,6 +148,11 @@ func run[T any](ctx, callCtx context.Context, c *TradeSmart, spec *callSpec[T], 
 			if err == nil {
 				return result, nil
 			}
+			var refused *AuthenticationError
+			if errors.As(err, &refused) {
+				// A refusal the server sent names the client's environment and host (contract section 4.2).
+				refused.Message += authNote(c.cfg, false)
+			}
 			failure = attemptFailure{err: err, kind: errorKind(err), retryable: true}
 			var limited *RateLimitError
 			if errors.As(err, &limited) && limited.HTTPStatus != nil {

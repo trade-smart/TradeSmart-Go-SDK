@@ -132,7 +132,7 @@ func (r *cliRunner) err() string { return r.stderr.String() }
 
 func (r *cliRunner) tokenFile() string { return r.env.vars["TRADESMART_TOKEN_FILE"] }
 
-func (r *cliRunner) keysFile() string { return keyFilePath(r.tokenFile()) }
+func (r *cliRunner) keysFile() string { return keyFilePath(r.tokenFile(), EnvironmentProduction) }
 
 func (r *cliRunner) wantExit(got, want int) {
 	r.t.Helper()
@@ -165,7 +165,7 @@ func (r *cliRunner) saveTestLogin(clientID string) {
 	issued := time.Now().In(IST)
 	login := storedLogin{ClientID: clientID, AccessToken: NewSecret("synthetic-saved-token"), IssuedAt: issued,
 		ExpiresAt: nextExpiry(issued)}
-	if err := writeTokenFile(r.tokenFile(), login, hostPlatform()); err != nil {
+	if err := writeTokenFile(r.tokenFile(), login, hostPlatform(), EnvironmentProduction); err != nil {
 		r.t.Fatal(err)
 	}
 }
@@ -188,7 +188,7 @@ func TestCliTokenPathPrintsTheTokenFile(t *testing.T) {
 func TestCliTokenPathWithoutTheVariableIsThePerUserDefault(t *testing.T) {
 	r := newCLIRunner(t, "")
 	delete(r.env.vars, "TRADESMART_TOKEN_FILE")
-	want, err := resolveTokenPath(r.env)
+	want, err := resolveTokenPath(r.env, EnvironmentProduction)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -521,7 +521,11 @@ func TestCliWritesWithTheHostPlatform(t *testing.T) {
 				}
 				writes[fn.Name]++
 				var b strings.Builder
-				_ = printer.Fprint(&b, fset, n.Args[len(n.Args)-1])
+				platformArg := n.Args[len(n.Args)-1]
+				if fn.Name == "writeTokenFile" {
+					platformArg = n.Args[len(n.Args)-2] // the environment follows the platform
+				}
+				_ = printer.Fprint(&b, fset, platformArg)
 				if !strings.HasSuffix(b.String(), "env.Platform()") {
 					t.Errorf("%s: %s passes %s, not the environment's platform", fset.Position(n.Pos()), fn.Name, b.String())
 				}
@@ -598,8 +602,8 @@ func TestCliShellHints(t *testing.T) {
 
 // TestLoginHintNamesTheGoCommand: the hint pins the command to the SDK's own version, as the guides do.
 func TestLoginHintNamesTheGoCommand(t *testing.T) {
-	want := "`go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.2.0 login`"
-	if Version != "2.2.0" {
+	want := "`go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.3.0 login`"
+	if Version != "2.3.0" {
 		t.Fatalf("Version = %s: update this test and the guides' go run line", Version)
 	}
 	if !strings.Contains(loginHint, want) {

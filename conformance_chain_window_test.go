@@ -2,14 +2,17 @@ package tradesmart
 
 import (
 	"os"
+	"slices"
 	"testing"
+	"time"
 
 	"github.com/shopspring/decimal"
 )
 
 // The live option chain's window and automatic-recentre distance rule (contract section 9.9), from
 // chain_window.json: cases (the window around a centre) and recenter_cases (whether an underlying price moves
-// the window, and where to).
+// the window, and where to); and its contracts: name_cases (the common name of a BFO row) and symbol_cases (the
+// series a symbol finds, or the error).
 
 // rawVectorFile reads specifications/conformance/<file> as a JSON object with the SDK's own reader, for the
 // vector files whose cases are not shaped as name/input/expected.
@@ -133,6 +136,89 @@ func TestConformanceChainRecenter(t *testing.T) {
 			}
 			if want := windowDecimal(t, wantCentre.(string)); !target.Equal(want) {
 				t.Fatalf("recenterTarget = %s, want %s", target, want)
+			}
+		})
+	}
+}
+
+// vectorRow is a script-master row of a vector: every cell is text.
+func vectorRow(t *testing.T, value any) map[string]string {
+	t.Helper()
+	obj, ok := value.(*RawObject)
+	if !ok {
+		t.Fatalf("row is %T", value)
+	}
+	row := map[string]string{}
+	for _, key := range obj.Keys() {
+		row[key] = vectorText(obj, key)
+	}
+	return row
+}
+
+func TestConformanceChainCommonName(t *testing.T) {
+	root := rawVectorFile(t, "chain_window.json")
+	cases := rawCases(t, root, "name_cases")
+	if len(cases) != 20 {
+		t.Fatalf("chain_window.json has %d name_cases, want 20 (a case was added or removed: check this test)", len(cases))
+	}
+	for _, tc := range cases {
+		runVector(t, "chain_window.json", vectorText(tc, "name"), func(t *testing.T) {
+			value, _ := tc.Get("row")
+			want := "" // null: no common name
+			if expect, _ := tc.Get("expect"); expect != nil {
+				want = expect.(string)
+			}
+			if got := commonName(vectorRow(t, value)); got != want {
+				t.Fatalf("commonName = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestConformanceChainSymbol(t *testing.T) {
+	root := rawVectorFile(t, "chain_window.json")
+	cases := rawCases(t, root, "symbol_cases")
+	if len(cases) != 15 {
+		t.Fatalf("chain_window.json has %d symbol_cases, want 15 (a case was added or removed: check this test)", len(cases))
+	}
+	for _, tc := range cases {
+		runVector(t, "chain_window.json", vectorText(tc, "name"), func(t *testing.T) {
+			var rows []map[string]string
+			for _, row := range rawCases(t, tc, "rows") {
+				rows = append(rows, vectorRow(t, row))
+			}
+			now, err := time.Parse(time.RFC3339, vectorText(tc, "now"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var expiry *time.Time
+			if value, _ := tc.Get("expiry"); value != nil {
+				day, err := time.ParseInLocation(time.DateOnly, value.(string), IST)
+				if err != nil {
+					t.Fatal(err)
+				}
+				expiry = &day
+			}
+			series, err := seriesContracts(buildRowIndex(rows), vectorText(tc, "exchange"), vectorText(tc, "symbol"), expiry, now)
+			if want, _ := tc.Get("expect_error"); want != nil {
+				if err == nil || err.Error() != want.(string) {
+					t.Fatalf("err = %v\nwant %s", err, want)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got, want []string
+			for _, contract := range series.contracts {
+				got = append(got, contract.token)
+			}
+			tokens, _ := tc.Get("expect_tokens")
+			for _, token := range tokens.([]any) {
+				want = append(want, token.(string))
+			}
+			if !slices.Equal(got, want) {
+				t.Fatalf("tokens = %v, want %v", got, want)
 			}
 		})
 	}

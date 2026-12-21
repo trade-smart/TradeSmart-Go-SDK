@@ -302,9 +302,9 @@ once. The message names the window that refused, for example
 `client-side rate limit for orders (600 per minute)` or `(10 per second)`; when both windows refuse it
 names the one with the longer wait, the per-second window on a tie. If your account is still on a lower
 limit (the server refuses with "... exceeds Limit 200 for user"), lower `OrderRateLimitPerMinute`.
-Quotes and candles have their own windows (100 per second, 1000 per minute); `GetOptionChain` 5 per
-second and 60 per minute. Each client has its own windows: two clients for two accounts never slow each
-other down.
+Quotes have their own windows (100 per second, 1000 per minute), and so do candles (100 per second, 500
+per minute) and `GetOptionChain` (5 per second, 60 per minute). Each client has its own
+windows: two clients for two accounts never slow each other down.
 
 **A cancel can wait or be refused.** Because cancels share the count, a `CancelOrder` (or `ModifyOrder`,
 `ExitOrder`) in a heavy burst can wait up to `OrderRateLimitMaxWait` or fail with a `*RateLimitError`

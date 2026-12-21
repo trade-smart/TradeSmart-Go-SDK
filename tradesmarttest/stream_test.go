@@ -358,6 +358,48 @@ func TestStreamSilenceIsDetectedThenResumeRecovers(t *testing.T) {
 	waitUntil(t, "CONNECTED", func() bool { return s.State() == tradesmart.StreamStateConnected })
 }
 
+func TestStreamLiveChainOpensByTheCommonNameOnBFOAndRecentres(t *testing.T) {
+	b := newBroker(t)
+	expiry := time.Now().In(ist).AddDate(0, 0, 30)
+	expiry = time.Date(expiry.Year(), expiry.Month(), expiry.Day(), 0, 0, 0, 0, time.UTC)
+	date := strings.ToUpper(expiry.Format("06Jan"))
+	for _, strike := range []int{84000, 84100, 84200, 84300} {
+		for _, kind := range []string{"CE", "PE"} {
+			strikeDec := dec(fmt.Sprint(strike))
+			if err := b.AddInstrument(Instrument{
+				Exchange: "BFO", Token: fmt.Sprintf("%d%s", strike, map[string]string{"CE": "1", "PE": "2"}[kind]),
+				Symbol: fmt.Sprintf("SENSEX%s%d%s", date, strike, kind), Kind: "OPTIDX", Expiry: expiry,
+				Strike: &strikeDec, OptionType: kind, Underlying: "BSXOPT", LotSize: 20,
+			}); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	s := startStream(t, b, nil)
+	chain, err := s.OptionChain(context.Background(), tradesmart.ExchangeBFO, " sensex ", &tradesmart.OptionChainOptions{
+		Expiry: tradesmart.Date(expiry.Year(), expiry.Month(), expiry.Day()), Strike: tradesmart.PriceInt(84000), Count: 1,
+	})
+	if err != nil {
+		t.Fatalf("OptionChain: %v", err)
+	}
+	t.Cleanup(func() { _ = chain.Close() })
+	if got := chain.Symbol(); got != "sensex" { // as passed, trimmed: never the code found for it
+		t.Errorf("symbol = %q, want sensex", got)
+	}
+	if got := fmt.Sprint(chain.Strikes()); got != "[84000 84100]" {
+		t.Errorf("strikes = %s, want [84000 84100]", got)
+	}
+	if err := chain.Recenter(context.Background(), tradesmart.PriceInt(84200)); err != nil {
+		t.Fatalf("Recenter: %v", err)
+	}
+	if got := fmt.Sprint(chain.Strikes()); got != "[84200 84300]" {
+		t.Errorf("strikes after Recenter = %s, want [84200 84300]", got)
+	}
+	if got := chain.Snapshot().Tradingsymbol; got != "sensex" {
+		t.Errorf("snapshot tradingsymbol = %q, want sensex", got)
+	}
+}
+
 func TestStreamLiveOptionChainGetsRowsAndTicks(t *testing.T) {
 	b := newBroker(t)
 	expiry := time.Now().In(ist).AddDate(0, 0, 30)

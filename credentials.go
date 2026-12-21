@@ -1,6 +1,7 @@
 package tradesmart
 
 import (
+	"os"
 	"strings"
 	"time"
 )
@@ -28,6 +29,12 @@ type resolvedCredentials struct {
 	// MissingTokenReason says why there is no token (the client is built with an app key and the first
 	// authenticated call reports it); "" when there is a token.
 	MissingTokenReason string
+	// MissingTokenTail follows MissingTokenReason: "; " and the login hint, or only the other SDKs' commands
+	// when the reason already names this SDK's login command.
+	MissingTokenTail string
+	// MissingTokenNote ends that error: the variable note or the sandbox login pointer (with its leading
+	// space), or "".
+	MissingTokenNote string
 }
 
 // hasToken reports whether a token was found.
@@ -42,6 +49,54 @@ type resolveOptions struct {
 	stream bool
 	// ignoreExpiry: check_token_expiry is off, so an expired saved login is used.
 	ignoreExpiry bool
+	// environment: whose variables and saved login are read; "" is production. The other environment's are
+	// never read, and no message names them.
+	environment Environment
+	// source is what decided the environment; the notes an error ends with depend on it.
+	source environmentSource
+}
+
+// environmentSource is what decided a FromEnv environment (contract section 6.8).
+type environmentSource int
+
+const (
+	// sourceDefault: neither the configuration nor the variable; production.
+	sourceDefault environmentSource = iota
+	// sourceConfig: the configuration's Environment.
+	sourceConfig
+	// sourceVariable: TRADESMART_ENVIRONMENT, the configuration leaving Environment unset.
+	sourceVariable
+)
+
+// environmentSourceOf is what decided the environment of a FromEnv built with cfg (nil: none) in env; the
+// variable has already been validated.
+func environmentSourceOf(cfg *ClientConfig, env environment) environmentSource {
+	if cfg != nil && cfg.Environment != "" {
+		return sourceConfig
+	}
+	if variable, err := environmentFromVariable(env); err == nil && variable != "" {
+		return sourceVariable
+	}
+	return sourceDefault
+}
+
+// sandboxLoginNote is the pointer a production FromEnv that found no saved login adds when the per-user
+// default sandbox token file exists: only its existence is checked (it is never opened), and never a file
+// named by TRADESMART_SANDBOX_TOKEN_FILE, which production does not read; "" otherwise. inConfig: the
+// configuration set production, so only the configuration can choose the sandbox.
+func sandboxLoginNote(env environment, inConfig bool) string {
+	path, err := defaultTokenPath(env, EnvironmentSandbox)
+	if err != nil {
+		return ""
+	}
+	if _, err := os.Stat(path); err != nil {
+		return ""
+	}
+	how := "or " + environmentVar + "=sandbox"
+	if inConfig {
+		how = "in the config"
+	}
+	return " (a sandbox login exists at " + path + "; for the sandbox set environment sandbox " + how + ")"
 }
 
 // resolveCredentials resolves a client's credentials from env at now, with the token expiry checked.
@@ -57,41 +112,57 @@ func resolveCredentials(env environment, now time.Time) (resolvedCredentials, er
 // login has expired; with an app key the reason is kept in MissingTokenReason. An unreadable or unsafe token
 // file is reported as the reason, never with its contents.
 func resolveCredentialsWith(env environment, now time.Time, opts resolveOptions) (resolvedCredentials, error) {
-	clientID, _ := envValue(env, "TRADESMART_CLIENT_ID")
-	envToken, _ := envValue(env, "TRADESMART_ACCESS_TOKEN")
+	names := variablesFor(opts.environment)
+	hint := loginHintOf(opts.environment)
+	// Every error ends with note: the variable note when TRADESMART_ENVIRONMENT chose the sandbox (contract
+	// section 6.8), or, in production, the pointer to an existing sandbox login (set below).
+	note := ""
+	if opts.source == sourceVariable && opts.environment == EnvironmentSandbox {
+		note = " " + variableNote
+	}
+	clientID, _ := envValue(env, names.clientID)
+	envToken, _ := envValue(env, names.accessToken)
 	var appKey, secretKey Secret
 	if !opts.stream {
-		appKey = optionalSecret(env, "TRADESMART_APP_KEY")
-		secretKey = optionalSecret(env, "TRADESMART_SECRET_KEY")
+		appKey = optionalSecret(env, names.appKey)
+		secretKey = optionalSecret(env, names.secretKey)
 	}
 	if envToken != "" && clientID == "" {
 		// Never pair a token from the environment with the saved login's client id.
-		return resolvedCredentials{}, newConfigurationError("TRADESMART_ACCESS_TOKEN is set but " +
-			"TRADESMART_CLIENT_ID is not; set both, or unset TRADESMART_ACCESS_TOKEN and " + loginHint +
-			" to use the saved login")
+		return resolvedCredentials{}, newConfigurationError(names.accessToken + " is set but " +
+			names.clientID + " is not; set both, or unset " + names.accessToken + " and " + hint +
+			" to use the saved login" + note)
 	}
 	if envToken != "" {
 		// Everything comes from the environment: the token file is not read, so its location is only
 		// informative and an unknown home folder is not an error.
-		location, _ := resolveTokenPath(env)
+		location, _ := resolveTokenPath(env, opts.environment)
 		return resolvedCredentials{ClientID: clientID, EnvToken: NewSecret(envToken), AppKey: appKey,
 			SecretKey: secretKey, TokenFile: location}, nil
 	}
 
-	tokenFile, err := resolveTokenPath(env)
+	tokenFile, err := resolveTokenPath(env, opts.environment)
 	if err != nil {
 		return resolvedCredentials{}, err
 	}
 	problem := "there is no saved login at " + tokenFile
-	saved, err := readTokenFile(tokenFile, now, env.Platform())
-	if err != nil {
+	// "; <hint>", or only the other SDKs' commands when the problem already names this SDK's login command.
+	tail := "; " + hint
+	saved, err := readTokenFile(tokenFile, now, env.Platform(), opts.environment)
+	switch {
+	case err != nil:
 		// The token file's own message: it names the file and the problem, never the contents.
 		problem = err.Error()
+		if strings.HasSuffix(problem, otherEnvironmentLogin(opts.environment)) {
+			tail = otherLoginHint(opts.environment)
+		}
+	case saved == nil && opts.environment != EnvironmentSandbox:
+		note = sandboxLoginNote(env, opts.source == sourceConfig)
 	}
 	if clientID == "" {
 		if saved == nil {
-			return resolvedCredentials{}, newConfigurationError("TRADESMART_CLIENT_ID is not set and " + problem +
-				"; " + loginHint)
+			return resolvedCredentials{}, newConfigurationError(names.clientID + " is not set and " + problem +
+				tail + note)
 		}
 		clientID = saved.ClientID
 	}
@@ -114,16 +185,16 @@ func resolveCredentialsWith(env environment, now time.Time, opts resolveOptions)
 	if savedToken == nil && appKey.Reveal() == "" {
 		if expired {
 			return resolvedCredentials{}, &AuthenticationError{
-				APIError: apiErrorOf("No usable access token: "+problem+"; "+loginHint, "", nil, "", nil, nil),
+				APIError: apiErrorOf("No usable access token: "+problem+tail+note, "", nil, "", nil, nil),
 			}
 		}
-		return resolvedCredentials{}, newConfigurationError("No access token: TRADESMART_ACCESS_TOKEN is not set and " +
-			problem + "; " + loginHint)
+		return resolvedCredentials{}, newConfigurationError("No access token: " + names.accessToken + " is not set and " +
+			problem + tail + note)
 	}
 	creds := resolvedCredentials{ClientID: clientID, SavedToken: savedToken, AppKey: appKey, SecretKey: secretKey,
 		TokenFile: tokenFile}
 	if savedToken == nil {
-		creds.MissingTokenReason = problem
+		creds.MissingTokenReason, creds.MissingTokenTail, creds.MissingTokenNote = problem, tail, note
 	}
 	return creds, nil
 }

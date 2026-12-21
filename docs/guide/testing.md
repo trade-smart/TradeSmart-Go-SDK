@@ -132,6 +132,9 @@ Stream drills: `DropStream` (the client reconnects and resubscribes), `RefuseStr
 touchline and depth values; a live option chain runs on the broker's script master and ticks, and sends
 no REST request. `Close` stops the streams `Stream` built.
 
+**One stream per login is not enforced.** The broker keeps every stream open, where TradeSmart closes
+the older stream of a login ([Streaming](streaming.md)). Use one stream in your code, even if two work in a test.
+
 **Wait for a subscription before you drive the broker.** `SubscribeOrders`, `SubscribeTouchline` and
 the other subscribe calls return once the frame is queued for sending, not when the broker has applied
 it, and your test's REST calls travel on another connection, so they can overtake it. An order
@@ -351,7 +354,21 @@ A stream works the same way with `WsURL` pointing at a local WebSocket server (`
 
 `FromEnv` reads the `TRADESMART_*` variables and the saved login. In a test, set them with
 `t.Setenv`, and point `TRADESMART_TOKEN_FILE` at a file in `t.TempDir()` so a real login on the
-machine is never read.
+machine is never read. Also call `t.Setenv("TRADESMART_ENVIRONMENT", "")` (an empty value counts as
+unset): when it is `sandbox` in your shell, `FromEnv` builds a sandbox client that ignores every
+`TRADESMART_*` value above and reads your real `sandbox-token.json`. Do not set
+`cfg.Environment = tradesmart.EnvironmentProduction` in the test for this: with the variable set to
+`sandbox` that is refused as a conflict.
+
+## The sandbox
+
+The offline broker needs no account and answers on cue; TradeSmart's own sandbox answers like the real
+systems and needs sandbox access, keys and a network. Use the sandbox for a final end-to-end run of a
+program, not for unit tests (an order fills there only against a matching opposite order). Build its
+client with `ClientConfig.Environment` set to `tradesmart.EnvironmentSandbox`, or run with
+`TRADESMART_ENVIRONMENT=sandbox`; in a test, `t.Setenv` the `TRADESMART_SANDBOX_*` variables, and point
+`TRADESMART_SANDBOX_TOKEN_FILE` at a file in `t.TempDir()` so a real sandbox login is never read. See
+[The sandbox](sandbox.md).
 
 ## Never place real orders in automated tests
 

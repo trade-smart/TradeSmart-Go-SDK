@@ -1,7 +1,9 @@
 package tradesmart
 
 import (
+	"cmp"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"time"
@@ -144,20 +146,24 @@ func parseScriptExpiry(text string) (time.Time, bool) {
 }
 
 // seriesContracts returns the contracts of one series: the option rows of exchange whose Symbol equals symbol
-// (trimmed, any case) and whose Expiry is expiry; with a nil expiry, the nearest listed one whose instant
-// (contract section 10.2) is after now. Rows with an unparsable Expiry or strike, an OptionType other than CE
-// or PE, or a blank Token are skipped. No matching contract is an error (the contract's ValueError) naming the
-// symbol, exchange and expiry and listing up to five option symbols of the exchange that start with the same
-// letter (on BFO, a pointer to BSXOPT).
+// (trimmed, any case; on BFO else the one Symbol whose common name it is, resolveSymbol) and whose Expiry is
+// expiry; with a nil expiry, the nearest listed one whose instant (contract section 10.2) is after now. Rows
+// with an unparsable Expiry or strike, an OptionType other than CE or PE, or a blank Token are skipped. A common
+// name of several Symbols is an error listing them; no matching contract is one (the contract's ValueError)
+// naming the symbol, exchange and expiry and listing up to five similar option symbols (similarSymbols).
 func seriesContracts(index *rowIndex, exchange, symbol string, expiry *time.Time, now time.Time) (chainSeries, error) {
 	exchangeKey := normalSymbol(exchange)
 	symbolKey := normalSymbol(symbol)
+	filed, err := resolveSymbol(index, exchangeKey, symbolKey)
+	if err != nil {
+		return chainSeries{}, err
+	}
 	type parsedRow struct {
 		expiry   time.Time
 		contract chainContract
 	}
 	var parsed []parsedRow
-	for _, row := range index.optionSeries(symbolKey, exchangeKey) {
+	for _, row := range index.optionSeries(filed, exchangeKey) {
 		if day, contract, ok := chainContractOf(exchangeKey, row); ok {
 			parsed = append(parsed, parsedRow{day, contract})
 		}
@@ -202,6 +208,133 @@ func seriesContracts(index *rowIndex, exchange, symbol string, expiry *time.Time
 	return chainSeries{expiry: *chosen, contracts: contracts}, nil
 }
 
+// weeklyMonths are the month characters of a weekly contract's trading symbol, January first.
+const weeklyMonths = "123456789OND"
+
+// commonName is the underlying's common name in a BFO option row's TradingSymbol (SENSEX in SENSEX26DEC84000CE),
+// or "": the text before the row's own two-digit year, month (DEC, or a weekly contract's month character and
+// two-digit day, D24), strike (as filed, or without its trailing decimal zeros) and option type.
+func commonName(row map[string]string) string {
+	tradingSymbol, optionType := normalSymbol(row["TradingSymbol"]), normalSymbol(row["OptionType"])
+	strike := ""
+	for _, column := range chainStrikeColumns {
+		if text, has := row[column]; has {
+			strike = normalSymbol(text)
+			break
+		}
+	}
+	day, ok := parseScriptExpiry(row["Expiry"])
+	if !ok || optionType == "" || strike == "" {
+		return ""
+	}
+	strikes := []string{strike}
+	if strings.Contains(strike, ".") {
+		strikes = append(strikes, strings.TrimSuffix(strings.TrimRight(strike, "0"), "."))
+	}
+	month := int(day.Month()) - 1
+	dates := []string{
+		strings.ToUpper(day.Format("06Jan")),
+		day.Format("06") + weeklyMonths[month:month+1] + day.Format("02"),
+	}
+	for _, date := range dates {
+		for _, text := range strikes {
+			if name, found := strings.CutSuffix(tradingSymbol, date+text+optionType); found {
+				return name
+			}
+		}
+	}
+	return ""
+}
+
+// bfoSymbol is a BFO option Symbol and the common name of its first row that has one ("" for none).
+type bfoSymbol struct{ code, name string }
+
+// label is how a message names the symbol: SENSEX (BSXOPT), or the code alone.
+func (s bfoSymbol) label() string {
+	if s.name == "" {
+		return s.code
+	}
+	return s.name + " (" + s.code + ")"
+}
+
+// shared is how many characters symbol shares with the beginning of the code or the name, whichever is more.
+func (s bfoSymbol) shared(symbol string) int {
+	return max(sharedPrefix(symbol, s.code), sharedPrefix(symbol, s.name))
+}
+
+// bfoSymbols are the option Symbols of BFO with their common names, unordered.
+func bfoSymbols(index *rowIndex) []bfoSymbol {
+	var out []bfoSymbol
+	for _, code := range index.optionSymbols("BFO") {
+		name := ""
+		for _, row := range index.optionSeries(code, "BFO") {
+			if name = commonName(row); name != "" {
+				break
+			}
+		}
+		out = append(out, bfoSymbol{code, name})
+	}
+	return out
+}
+
+// sharedPrefix is how many characters a and b share at their beginning.
+func sharedPrefix(a, b string) int {
+	x, y := []rune(a), []rune(b)
+	n := 0
+	for n < len(x) && n < len(y) && x[n] == y[n] {
+		n++
+	}
+	return n
+}
+
+// resolveSymbol is the option Symbol filed on exchange for symbol (both trimmed and upper-cased): symbol itself
+// when option rows are filed under it, when exchange is not BFO or when nothing matches; on BFO else the one
+// Symbol whose common name it is. A name of several is an error listing them.
+func resolveSymbol(index *rowIndex, exchange, symbol string) (string, error) {
+	if exchange != "BFO" || len(index.optionSeries(symbol, exchange)) > 0 {
+		return symbol, nil
+	}
+	var codes []string
+	for _, s := range bfoSymbols(index) {
+		if s.name != "" && s.name == symbol {
+			codes = append(codes, s.code)
+		}
+	}
+	slices.Sort(codes)
+	switch len(codes) {
+	case 0:
+		return symbol, nil
+	case 1:
+		return codes[0], nil
+	}
+	return "", fmt.Errorf("symbol %s on %s is the name of more than one underlying: %s; pass one of these instead",
+		jsonText(symbol), exchange, strings.Join(codes, ", "))
+}
+
+// similarSymbols are the option symbols a no-match message may list: on BFO, as NAME (CODE), those whose name or
+// code shares a beginning with symbol, the longest first, then by text; elsewhere those starting with first
+// (symbol's first character), sorted.
+func similarSymbols(index *rowIndex, exchange, symbol, first string) []string {
+	var similar []string
+	if exchange == "BFO" {
+		symbols := slices.DeleteFunc(bfoSymbols(index), func(s bfoSymbol) bool { return s.shared(symbol) == 0 })
+		slices.SortFunc(symbols, func(a, b bfoSymbol) int {
+			return cmp.Or(cmp.Compare(b.shared(symbol), a.shared(symbol)), strings.Compare(a.label(), b.label()))
+		})
+		for _, s := range symbols {
+			similar = append(similar, s.label())
+		}
+		return similar
+	}
+	for _, name := range index.optionSymbols(exchange) {
+		if first != "" && strings.HasPrefix(name, first) {
+			similar = append(similar, name)
+		}
+	}
+	slices.Sort(similar)
+	return similar
+}
+
 // chainContractOf returns the row's expiry and contract, or false when the row is unusable (skipped).
 func chainContractOf(exchange string, row map[string]string) (time.Time, chainContract, bool) {
 	optionType := normalSymbol(row["OptionType"])
@@ -239,21 +372,12 @@ func chainContractOf(exchange string, row map[string]string) (time.Time, chainCo
 func chainNoMatchMessage(index *rowIndex, exchange, symbol, expiry string) string {
 	_, size := utf8.DecodeRuneInString(symbol)
 	first := symbol[:size]
-	var similar []string
-	for _, name := range index.optionSymbols(exchange) {
-		if first != "" && strings.HasPrefix(name, first) {
-			similar = append(similar, name)
-		}
-	}
-	slices.Sort(similar)
+	similar := similarSymbols(index, exchange, symbol, first)
 	quoted := jsonText(first)
 	hint := "; no option symbol of " + exchange + " starts with " + quoted
 	if len(similar) > 0 {
 		hint = "; option symbols of " + exchange + " starting with " + quoted + ": " +
 			strings.Join(similar[:min(len(similar), chainSimilarLimit)], ", ")
-	}
-	if exchange == "BFO" && symbol != "BSXOPT" {
-		hint += "; on BFO the SENSEX options are filed under Symbol BSXOPT"
 	}
 	return "no option contracts for symbol " + jsonText(symbol) + " on " + exchange + " expiring " + expiry + hint
 }

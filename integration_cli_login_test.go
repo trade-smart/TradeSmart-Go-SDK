@@ -78,7 +78,7 @@ func (r *cliRunner) wantOneExchange(s *sessionServer) {
 
 func (r *cliRunner) savedLogin() *storedLogin {
 	r.t.Helper()
-	login, err := readTokenFile(r.tokenFile(), time.Now(), hostPlatform())
+	login, err := readTokenFile(r.tokenFile(), time.Now(), hostPlatform(), EnvironmentProduction)
 	if err != nil {
 		r.t.Fatal(err)
 	}
@@ -244,7 +244,7 @@ func TestCliFailedLoginWithSavedKeysNamesTheForgetCommand(t *testing.T) {
 	r.useServer(s)
 	r.wantExit(r.run("--no-browser", "--client-id", testClientID), cliExitFailed)
 	r.wantOneExchange(s)
-	r.wantErr("Login failed: GenAcsTok failed: Invalid code\n",
+	r.wantErr("Login failed: GenAcsTok failed: Invalid code (this client: production, 127.0.0.1:",
 		"The keys saved for TEST123 in "+r.keysFile()+" were used. If they are wrong or were changed on the API "+
 			"Dashboard, forget them with `tradesmart logout --forget-keys --client-id TEST123` and log in again.\n")
 	if r.savedKeysOf(testClientID) == nil || fileExists(r.tokenFile()) {

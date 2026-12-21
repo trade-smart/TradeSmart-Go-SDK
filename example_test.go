@@ -58,8 +58,8 @@ func ExampleNew() {
 	fmt.Println(client)
 	fmt.Printf("%v\n", client)
 	// Output:
-	// TradeSmart(client_id=AB1234)
-	// TradeSmart(client_id=AB1234)
+	// TradeSmart(client_id=AB1234, environment=production)
+	// TradeSmart(client_id=AB1234, environment=production)
 }
 
 // A LIMIT order on a test account, with a price far from the market and a tag to find it again.
@@ -249,7 +249,7 @@ func ExampleDefaultConfig() {
 	fmt.Println(cfg.UserAgent)
 	// Output:
 	// 10s 2 10 600
-	// tradesmart-go/2.2.0
+	// tradesmart-go/2.3.0
 }
 
 // A secret never shows in fmt or slog output; Reveal returns it.

@@ -160,7 +160,7 @@ func TestWindowsTokenFileGrantsOnlyTheCurrentUserWhateverThePlatform(t *testing.
 		issued := time.Now().Add(-time.Minute).Truncate(time.Second).In(IST)
 		login := storedLogin{ClientID: syntheticClientID, AccessToken: NewSecret(tokenValue), IssuedAt: issued,
 			ExpiresAt: nextExpiry(issued)}
-		if err := writeTokenFile(path, login, plat); err != nil {
+		if err := writeTokenFile(path, login, plat, EnvironmentProduction); err != nil {
 			t.Fatal(err)
 		}
 		aces, protected := readDACL(t, path)

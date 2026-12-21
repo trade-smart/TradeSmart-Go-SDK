@@ -15,12 +15,12 @@ var credNow = time.Date(2026, 11, 10, 10, 0, 0, 0, IST)
 // saveLoginAt writes a login for clientID issued at issued into env's token file.
 func saveLoginAt(t *testing.T, env *fakeEnvironment, clientID string, issued time.Time) {
 	t.Helper()
-	path, err := resolveTokenPath(env)
+	path, err := resolveTokenPath(env, EnvironmentProduction)
 	if err != nil {
 		t.Fatal(err)
 	}
 	login := storedLogin{ClientID: clientID, AccessToken: NewSecret(tokenValue), IssuedAt: issued, ExpiresAt: nextExpiry(issued)}
-	if err := writeTokenFile(path, login, env.plat); err != nil {
+	if err := writeTokenFile(path, login, env.plat, EnvironmentProduction); err != nil {
 		t.Fatal(err)
 	}
 }

@@ -1,3 +1,5 @@
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const EnvironmentProduction Environment = "production"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const EnvironmentSandbox Environment = "sandbox"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ExchangeBCD Exchange = "BCD"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ExchangeBFO Exchange = "BFO"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ExchangeBSE Exchange = "BSE"
@@ -40,6 +42,10 @@ pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ProductMTF Product = "F"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ProductNRML Product = "M"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const RateLimitRaise RateLimitMode = "raise"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const RateLimitWait RateLimitMode = "wait"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const SandboxAuthorizeURL = "https://kambala-uat.tradesmartonline.in/OAuthlogin/authorize/oauth"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const SandboxBaseURL = "https://kambala-uat.tradesmartonline.in/NorenWClientAPIV2"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const SandboxScriptMasterBaseURL = "https://v2api.tradesmartonline.in"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const SandboxWsURL = "wss://kambala-uat.tradesmartonline.in/NorenWSAPIExtra/"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const StreamStateAuthenticating StreamState = "AUTHENTICATING"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const StreamStateClosed StreamState = "CLOSED"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const StreamStateConnected StreamState = "CONNECTED"
@@ -51,7 +57,7 @@ pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const TransactionTypeSell Trans
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ValidityDay Validity = "DAY"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ValidityEOS Validity = "EOS"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ValidityIOC Validity = "IOC"
-pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const Version = "2.2.0"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const Version = "2.3.0"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func At(t time.Time) TimeInput
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func BuildAuthorizeURL(cfg ClientConfig, appKey string) (string, error)
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func ComputeChecksum(appKey, secretKey, code string) (string, error)
@@ -106,6 +112,7 @@ pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Close() 
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Config() ClientConfig
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) DailyHistory(ctx context.Context, exchange Exchange, tradingSymbol string, from, to TimeInput) ([]DailyCandle, error)
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) DownloadInstruments(ctx context.Context, exchange Exchange, opts *DownloadInstrumentsOptions) (string, error)
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Environment() Environment
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) ExitOrder(ctx context.Context, orderID string, product Product) (string, error)
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) Format(f fmt.State, _ rune)
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (c *TradeSmart) GenerateSession(ctx context.Context, code string) (AccessToken, error)
@@ -191,6 +198,7 @@ pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (o Options) LogValue() s
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (o Options) String() string
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (p Price) IsZero() bool
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) Close() error
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) Environment() Environment
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) GoString() string
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) HeartbeatAcks() int64
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, method (s *TradeSmartStream) LogValue() slog.Value
@@ -276,6 +284,7 @@ pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, BackoffCap t
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, BaseURL string
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, CheckTokenExpiry bool
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, ConnectTimeout time.Duration
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, Environment Environment
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, HeartbeatInterval time.Duration
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, InstrumentsDir string
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type ClientConfig, KeepaliveExpiry time.Duration
@@ -448,6 +457,7 @@ pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DepthFeed, Volume *decimal
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DownloadInstrumentsOptions struct
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DownloadInstrumentsOptions, DestDir string
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type DownloadInstrumentsOptions, Force bool
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Environment string
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Exchange string
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Field struct
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, type Field, Key string

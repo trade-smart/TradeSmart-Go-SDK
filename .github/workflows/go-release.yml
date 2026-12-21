@@ -107,12 +107,13 @@ jobs:
       - run: docker compose run --rm dev go test -race -tags livedriver ./...
       - run: docker compose run --rm go126 go test -race ./...
       # Known vulnerabilities, the module check and the API compatibility report against the newest
-      # earlier v2 release tag (none for the first release: -base=none).
+      # earlier v2 release tag (none for the first release: -base=none). scripts/gorelease-check.sh allows the one
+      # incompatible change every release makes (the value of the constant Version) and nothing else.
       - name: govulncheck, the module check and gorelease
         run: |
           base=$(git tag --list 'v2.*' --sort=-v:refname | grep -vx "$TAG" | grep -v -- '-' | head -n 1)
           docker compose run --rm -e TAG -e BASE="${base:-none}" deps sh -c \
-            'govulncheck ./... && go mod tidy -diff && go mod verify && gorelease -base="$BASE" -version="$TAG"'
+            'govulncheck ./... && go mod tidy -diff && go mod verify && sh scripts/gorelease-check.sh "$BASE" "$TAG"'
 
   verify-runners:
     needs: tag
@@ -131,7 +132,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           cache: false
       - run: go mod verify
       # The Windows-only tests by name, as in go-ci.yml: a skip, a missing test or a failure fails.
@@ -198,7 +199,7 @@ jobs:
     steps:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           cache: false
       - name: Ask the Go module proxy for the version
         run: GOPROXY=https://proxy.golang.org go list -m "github.com/trade-smart/TradeSmart-Go-SDK/v2@$TAG"

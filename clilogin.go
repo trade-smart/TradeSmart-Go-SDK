@@ -15,13 +15,6 @@ import (
 // The login of the tradesmart command (contract sections 6.6 and 6.7): the client id and keys, the code from
 // the redirect or a paste, one exchange, the account check, then the token and the typed keys saved.
 
-// Variables the login reads.
-const (
-	clientIDVar  = "TRADESMART_CLIENT_ID"
-	appKeyVar    = "TRADESMART_APP_KEY"
-	secretKeyVar = "TRADESMART_SECRET_KEY" //nolint:gosec // a variable name, not a key
-)
-
 // keySource is where a key of the login came from.
 type keySource int
 
@@ -71,13 +64,22 @@ func joinNames(app, secret bool) string {
 }
 
 func (r *cliRun) login(a cliArgs) (int, error) {
+	sandbox := r.environment == EnvironmentSandbox
+	if sandbox {
+		r.say(sandboxLoginFirstLine)
+		r.variableNote(r.say)
+	}
 	path, err := r.tokenFilePath(a.tokenFile)
 	if err != nil {
 		return 0, err
 	}
-	keysPath := keyFilePath(path)
+	// Never replace the other environment's login: checked before any prompt or request.
+	if why := refuseSave(path, r.environment, r.io.env.Platform(), r.variableSet); why != "" {
+		return 0, &cliUsageError{text: why}
+	}
+	keysPath := keyFilePath(path, r.environment)
 	forget := r.forgetCommand(path)
-	if problem := otherEnvironmentKeys(keysPath); problem != "" {
+	if problem := r.otherEnvironmentKeys(keysPath); problem != "" {
 		return 0, &cliUsageError{text: "Cannot use the saved keys: " + problem}
 	}
 	// A newcomer may have no account yet; a returning user (a saved token or keys) is not told again.
@@ -109,31 +111,40 @@ func (r *cliRun) login(a cliArgs) (int, error) {
 	clientID = firstNonEmpty(token.UserID(), token.AccountID(), clientID) // the server's spelling
 	login := storedLogin{ClientID: clientID, AccessToken: token.Value(), IssuedAt: token.IssuedAt().In(IST),
 		ExpiresAt: token.ExpiresAt().In(IST)}
-	if err := writeTokenFile(path, login, r.io.env.Platform()); err != nil {
+	if err := writeTokenFile(path, login, r.io.env.Platform(), r.environment); err != nil {
 		r.errln("Logged in, but the token could not be saved to " + path + " (" + reason(err) + "). Choose another " +
-			"file with --token-file PATH and run `" + cliProg + " login` again (the login code is single-use).")
+			"file with --token-file PATH and run `" + cliLoginCommand(r.environment) + "` again (the login code is single-use).")
 		return cliExitFailed, nil
 	}
 	user := clientID
 	if uname := token.Uname(); uname != nil && *uname != "" {
 		user = *uname
 	}
-	r.say("Logged in as " + user + " (" + firstNonEmpty(token.UserID(), nil, clientID) + ").")
+	logged := "Logged in as "
+	if sandbox {
+		logged = "Logged in to the SANDBOX as "
+	}
+	r.say(logged + user + " (" + firstNonEmpty(token.UserID(), nil, clientID) + ").")
 	r.say("The token is valid until " + token.ExpiresAt().In(IST).Format("2006-01-02 15:04") +
 		" IST (TradeSmart tokens expire daily at 06:00 IST).")
-	logout, note := cliProg+" logout", ""
+	logout, note, when := cliProg+" logout"+r.sandboxFlag(), "", ""
+	if sandbox {
+		// What makes FromEnv use the sandbox login (contract section 6.6).
+		when = " when the config sets environment sandbox or " + environmentVar + "=sandbox"
+	}
+	variable := variablesFor(r.environment).tokenFile
 	if r.isDefaultTokenFile(path) {
-		r.say("Saved to " + path + "; tradesmart.FromEnv() uses it.")
+		r.say("Saved to " + path + "; tradesmart.FromEnv() uses it" + when + ".")
 	} else {
-		r.say("Saved to " + path + ". For tradesmart.FromEnv() to use this file, set " + tokenFileVar +
+		r.say("Saved to " + path + ". For tradesmart.FromEnv() to use this file" + when + ", set " + variable +
 			" in the environment of your scripts:")
-		for _, line := range envHints(path, r.io.env.Platform()) {
+		for _, line := range envHintsFor(path, r.io.env.Platform(), variable) {
 			r.say("  " + line)
 		}
 		arg, powerShellOnly := commandArg(path, r.io.env.Platform())
 		logout += " --token-file " + arg
 		if powerShellOnly {
-			note = " (PowerShell)"
+			note = powerShellMark
 		}
 	}
 	r.say("Remove the saved login with `" + logout + "`" + note + ".")
@@ -145,8 +156,14 @@ func (r *cliRun) login(a cliArgs) (int, error) {
 
 // signIn gets the code and exchanges it once (never retried: the code is single-use). A failure is said
 // here and returned as an exit code; a cancellation or a configuration problem is the error.
-func (r *cliRun) signIn(clientID string, keys loginKeys, a cliArgs, keysPath, forget string) (AccessToken, int, error) {
-	client, err := r.io.newClient(clientID, &Options{AppKey: NewSecret(keys.appKey), SecretKey: keys.secretKey})
+func (r *cliRun) signIn(clientID string, keys loginKeys, a cliArgs, keysPath string, forget shellCommand) (AccessToken, int, error) {
+	clientOpts := &Options{AppKey: NewSecret(keys.appKey), SecretKey: keys.secretKey}
+	if r.environment == EnvironmentSandbox {
+		cfg := DefaultConfig()
+		cfg.Environment = EnvironmentSandbox
+		clientOpts.Config = &cfg
+	}
+	client, err := r.io.newClient(clientID, clientOpts)
 	if err != nil {
 		return AccessToken{}, 0, &cliUsageError{text: err.Error()}
 	}
@@ -160,7 +177,7 @@ func (r *cliRun) signIn(clientID string, keys loginKeys, a cliArgs, keysPath, fo
 		return AccessToken{}, 0, err
 	}
 	if code == "" {
-		r.errln("No authorisation code received; run `" + cliProg + " login` again.")
+		r.errln("No authorisation code received; run `" + cliLoginCommand(r.environment) + "` again.")
 		r.savedKeysHint(keys, clientID, keysPath, forget)
 		return AccessToken{}, cliExitFailed, nil
 	}
@@ -229,7 +246,8 @@ func (r *cliRun) receiveCode(url string, a cliArgs) (string, error) {
 		if code := server.received(); code != "" {
 			return code, nil
 		}
-		r.errln("No redirect received in time. If no browser opened, run `" + cliProg + " login --no-browser`.")
+		r.errln("No redirect received in time. If no browser opened, run `" + cliLoginCommand(r.environment) +
+			" --no-browser`.")
 	}
 	return r.pasteCode()
 }
@@ -252,19 +270,25 @@ func (r *cliRun) pasteCode() (string, error) {
 // clientIDSetting is --client-id, else TRADESMART_CLIENT_ID, else a prompt (with the signup link on a first
 // login); trimmed and non-empty.
 func (r *cliRun) clientIDSetting(option *string, firstLogin bool) (string, error) {
+	names := variablesFor(r.environment)
 	value, ok := "", false
 	if option != nil {
 		value, ok = *option, true
 	} else {
-		value, ok = setVariable(r.io.env, clientIDVar)
+		value, ok = setVariable(r.io.env, names.clientID)
 	}
 	if !ok {
+		r.nameIgnored(func(v envVariables) string { return v.clientID })
 		if firstLogin {
-			r.say("No TradeSmart account yet? Open one at " + signupCLIURL)
+			if r.environment == EnvironmentSandbox {
+				r.say(sandboxLoginAccessHint)
+			} else {
+				r.say("No TradeSmart account yet? Open one at " + signupCLIURL)
+			}
 		}
-		answer, err := r.prompt("Client id: ")
+		answer, err := r.prompt(r.promptText("client id"))
 		if errors.Is(err, io.EOF) {
-			return "", &cliUsageError{text: "No client id given: pass --client-id or set " + clientIDVar + "."}
+			return "", &cliUsageError{text: "No client id given: pass --client-id or set " + names.clientID + "."}
 		}
 		if err != nil {
 			return "", err
@@ -280,22 +304,23 @@ func (r *cliRun) clientIDSetting(option *string, firstLogin bool) (string, error
 // resolveKeys takes each key from, in order: --app-key / TRADESMART_APP_KEY and TRADESMART_SECRET_KEY, the
 // saved entry for clientID, a prompt without echo. The saved-keys file is read only when a key is still
 // missing; an unusable file is a usage error (its content is never shown).
-func (r *cliRun) resolveKeys(clientID, keysPath string, appKeyOption *string, forget string) (loginKeys, error) {
+func (r *cliRun) resolveKeys(clientID, keysPath string, appKeyOption *string, forget shellCommand) (loginKeys, error) {
+	names := variablesFor(r.environment)
 	var keys loginKeys
 	appKey, haveApp := "", false
 	if appKeyOption != nil {
 		appKey, haveApp, keys.appSource = *appKeyOption, true, keyTyped
-	} else if appKey, haveApp = setVariable(r.io.env, appKeyVar); haveApp {
+	} else if appKey, haveApp = setVariable(r.io.env, names.appKey); haveApp {
 		keys.appSource = keyFromEnvironment
 	}
-	secretKey, haveSecret := setVariable(r.io.env, secretKeyVar)
+	secretKey, haveSecret := setVariable(r.io.env, names.secretKey)
 	keys.secretSource = keyFromEnvironment
 	if !haveApp || !haveSecret {
 		saved, err := readSavedKeys(keysPath, clientID, r.io.env.Platform())
 		if err != nil {
 			return loginKeys{}, &cliUsageError{text: "Cannot log in with saved keys: " + err.Error() + ". Remove that " +
-				"file with `" + forget + "` (it removes every saved key there and the saved login), or set " +
-				appKeyVar + " and " + secretKeyVar + "."}
+				"file with " + forget.backticked("") + " (it removes every saved key there and the saved login), or set " +
+				names.appKey + " and " + names.secretKey + "."}
 		}
 		if saved != nil && !haveApp && saved.AppKey != nil {
 			appKey, haveApp, keys.appSource = *saved.AppKey, true, keySaved
@@ -305,9 +330,10 @@ func (r *cliRun) resolveKeys(clientID, keysPath string, appKeyOption *string, fo
 		}
 	}
 	if !haveApp {
-		answer, err := r.io.readSecret("App key: ")
+		r.nameIgnored(func(v envVariables) string { return v.appKey })
+		answer, err := r.io.readSecret(r.promptText("app key"))
 		if errors.Is(err, io.EOF) {
-			return loginKeys{}, &cliUsageError{text: "No app key given: pass --app-key or set " + appKeyVar + "."}
+			return loginKeys{}, &cliUsageError{text: "No app key given: pass --app-key or set " + names.appKey + "."}
 		}
 		if err != nil {
 			return loginKeys{}, err
@@ -315,9 +341,10 @@ func (r *cliRun) resolveKeys(clientID, keysPath string, appKeyOption *string, fo
 		appKey, keys.appSource = answer, keyTyped
 	}
 	if !haveSecret {
-		answer, err := r.io.readSecret("Secret key: ")
+		r.nameIgnored(func(v envVariables) string { return v.secretKey })
+		answer, err := r.io.readSecret(r.promptText("secret key"))
 		if errors.Is(err, io.EOF) {
-			return loginKeys{}, &cliUsageError{text: "No secret key given: set " + secretKeyVar + "."}
+			return loginKeys{}, &cliUsageError{text: "No secret key given: set " + names.secretKey + "."}
 		}
 		if err != nil {
 			return loginKeys{}, err
@@ -337,18 +364,17 @@ func (r *cliRun) resolveKeys(clientID, keysPath string, appKeyOption *string, fo
 
 // savedKeysHint follows a failed login that used saved keys: they may be wrong; say how to forget them (no
 // retry, no loop, the entry is kept).
-func (r *cliRun) savedKeysHint(keys loginKeys, clientID, keysPath, forget string) {
+func (r *cliRun) savedKeysHint(keys loginKeys, clientID, keysPath string, forget shellCommand) {
 	if !keys.anySaved() {
 		return
 	}
 	r.errln("The keys saved for " + clientID + " in " + keysPath + " were used. If they are wrong or were changed " +
-		"on the API Dashboard, forget them with `" + forget + " --client-id " + quotedArg(clientID, r.io.env.Platform()) +
-		"` and log in again.")
+		"on the API Dashboard, forget them with " + forget.backticked(clientID) + " and log in again.")
 }
 
 // rememberKeys saves the typed keys (never ones from the environment) after the token was saved; a failure
 // only warns.
-func (r *cliRun) rememberKeys(keys loginKeys, clientID, keysPath, forget string) {
+func (r *cliRun) rememberKeys(keys loginKeys, clientID, keysPath string, forget shellCommand) {
 	var given savedKeys
 	if keys.appSource == keyTyped {
 		appKey := keys.appKey
@@ -368,7 +394,7 @@ func (r *cliRun) rememberKeys(keys loginKeys, clientID, keysPath, forget string)
 	}
 	r.say("Saved the " + joinNames(given.AppKey != nil, given.SecretKey != nil) + " for " + clientID + " to " +
 		keysPath + " (readable only by you, not encrypted); the next login uses them.")
-	r.say("Forget them with `" + forget + " --client-id " + quotedArg(clientID, r.io.env.Platform()) + "`.")
+	r.say("Forget them with " + forget.backticked(clientID) + ".")
 }
 
 // setVariable returns the variable as set when it is set and not empty (a blank value is used, then refused
@@ -419,15 +445,18 @@ func powerShellQuote(text string) string {
 func cmdSafe(text string) bool { return !strings.ContainsAny(text, `%"`) }
 
 // envHints returns the commands that set TRADESMART_TOKEN_FILE to path in each shell of the platform.
-func envHints(path string, plat platform) []string {
+func envHints(path string, plat platform) []string { return envHintsFor(path, plat, tokenFileVar) }
+
+// envHintsFor is envHints for the token file variable named variable.
+func envHintsFor(path string, plat platform, variable string) []string {
 	if !plat.windowsRules() {
-		return []string{"export " + tokenFileVar + "=" + posixQuote(path)}
+		return []string{"export " + variable + "=" + posixQuote(path)}
 	}
 	cmd := "(this path cannot be quoted safely for cmd; use PowerShell)"
 	if cmdSafe(path) {
-		cmd = `set "` + tokenFileVar + "=" + path + `"`
+		cmd = `set "` + variable + "=" + path + `"`
 	}
-	return []string{"PowerShell: $env:" + tokenFileVar + " = " + powerShellQuote(path), "cmd:        " + cmd}
+	return []string{"PowerShell: $env:" + variable + " = " + powerShellQuote(path), "cmd:        " + cmd}
 }
 
 // commandArg returns path quoted for a command line of the platform, and whether the quoting works in
@@ -445,12 +474,24 @@ func commandArg(path string, plat platform) (string, bool) {
 
 // quotedArg returns text as one command-line argument: as is when plain, else quoted for the platform.
 func quotedArg(text string, plat platform) string {
+	arg, _ := quotedArgument(text, plat)
+	return arg
+}
+
+// quotedArgument is quotedArg, and whether its quoting works in PowerShell only.
+func quotedArgument(text string, plat platform) (string, bool) {
 	plain := func(c rune) bool {
 		return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_' || c == '.'
 	}
 	if text != "" && strings.IndexFunc(text, func(c rune) bool { return !plain(c) }) < 0 {
-		return text
+		return text, false
 	}
-	arg, _ := commandArg(text, plat)
-	return arg
+	return commandArg(text, plat)
 }
+
+// The two texts of a sandbox login pinned in every SDK (contract section 6.6): the first line, and the line
+// that replaces the account-opening line at a first login.
+const (
+	sandboxLoginFirstLine  = "SANDBOX: logging in to the TradeSmart sandbox (UAT), not your live account."
+	sandboxLoginAccessHint = "No sandbox access yet? Email support@tradesmartonline.in or call 022 6120 8000."
+)

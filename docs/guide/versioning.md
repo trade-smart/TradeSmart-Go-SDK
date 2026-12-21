@@ -13,7 +13,7 @@ released as the git tag `vMAJOR.MINOR.PATCH` of this repository.
 The major version is part of the module path, as Go's module system requires: every 2.x release is
 `github.com/trade-smart/TradeSmart-Go-SDK/v2`, and a 3.0.0 would be a new module path ending in `/v3`,
 so `go get -u` never moves your code to a new major version. The major version 2 matches the other
-TradeSmart SDKs; **2.2.0 is the first release of the Go SDK**, so there is nothing to migrate from.
+TradeSmart SDKs; **2.2.0 was the first release of the Go SDK**, so there is nothing to migrate from; 2.3.0 adds the sandbox switch (see [The sandbox](sandbox.md)).
 
 Check the version your program uses:
 
@@ -52,7 +52,8 @@ The exported names of the library packages, as
 `tradesmarttest` (the offline broker), and the `tradesmart` command (`cmd/tradesmart`: `login`,
 `token-path`, `logout`). The repository pins this API in the file `api/v2.txt`: a test fails on any
 change to it that is not written down, and before each release `gorelease` compares the API with the
-previous release and refuses an incompatible change in a minor or patch version.
+previous release and refuses an incompatible change in a minor or patch version (`scripts/gorelease-check.sh`;
+the one change it lets through is the new value of the constant `Version`, which every release makes).
 
 What a minor release may still add, as every Go module does:
 

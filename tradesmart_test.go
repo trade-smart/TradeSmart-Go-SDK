@@ -769,9 +769,10 @@ func TestGenerateSessionErrors(t *testing.T) {
 		class   string
 		message string
 	}{
-		{"not_ok", okReply(`{"stat":"Not_Ok","emsg":"Invalid code"}`), "AuthenticationError", "GenAcsTok failed: Invalid code"},
+		{"not_ok", okReply(`{"stat":"Not_Ok","emsg":"Invalid code"}`), "AuthenticationError",
+			"GenAcsTok failed: Invalid code (this client: production, v2api.tradesmartonline.in)"},
 		{"not_ok_blank", okReply(`{"stat":"Not_Ok","emsg":" "}`), "AuthenticationError",
-			"GenAcsTok failed (no error message from the server)"},
+			"GenAcsTok failed (no error message from the server) (this client: production, v2api.tradesmartonline.in)"},
 		{"unknown", memReply{failure: failureReadTimeout}, "AuthenticationError",
 			"GenAcsTok outcome unknown: the authorisation code is single-use; restart the login"},
 		{"unparseable", okReply(`{"stat":"Ok"}`), "AuthenticationError",
@@ -1074,7 +1075,7 @@ func TestFromEnvWithLogsTheOrderOutcomes(t *testing.T) {
 		}
 	}
 	text := fmt.Sprintf("%v %+v %#v", c, c, c)
-	if text != "TradeSmart(client_id=SYNTH01) TradeSmart(client_id=SYNTH01) TradeSmart(client_id=SYNTH01)" {
+	if text != "TradeSmart(client_id=SYNTH01, environment=production) TradeSmart(client_id=SYNTH01, environment=production) TradeSmart(client_id=SYNTH01, environment=production)" {
 		t.Fatalf("formatting %q", text)
 	}
 }

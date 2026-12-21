@@ -33,6 +33,8 @@ const (
 	keyFileName = "credentials.json"
 	// keyFileOtherEnvironment is the name ending of another environment's saved keys (<env>-credentials.json).
 	keyFileOtherEnvironment = "-" + keyFileName
+	// sandboxKeyFileName is the sandbox's saved-keys file, never credentials.json.
+	sandboxKeyFileName = "sandbox" + keyFileOtherEnvironment
 	// maxLinkHops bounds the symbolic links followed to find the file a link names.
 	maxLinkHops = 40
 )
@@ -72,9 +74,40 @@ type keyEntry struct {
 	app, secret *string
 }
 
-// keyFilePath returns the saved-keys file in the folder of tokenFile.
-func keyFilePath(tokenFile string) string {
-	return filepath.Join(filepath.Dir(tokenFile), keyFileName)
+// keyFilePath returns the saved-keys file of e in the folder of tokenFile: credentials.json in production,
+// sandbox-credentials.json in the sandbox.
+func keyFilePath(tokenFile string, e Environment) string {
+	return filepath.Join(filepath.Dir(tokenFile), keyFileNameOf(e))
+}
+
+// keyFileEnvironment is the environment whose saved-keys file path is, by its own name (keyFilePath gives the
+// sandbox's file the name sandbox-credentials.json and every other file the production name or a name the
+// user chose).
+func keyFileEnvironment(path string) Environment {
+	if strings.EqualFold(filepath.Base(path), sandboxKeyFileName) {
+		return EnvironmentSandbox
+	}
+	return EnvironmentProduction
+}
+
+// keyFileNameOf is the saved-keys file name of e.
+func keyFileNameOf(e Environment) string {
+	if e == EnvironmentSandbox {
+		return sandboxKeyFileName
+	}
+	return keyFileName
+}
+
+// foreignKeyLink says why the saved-keys file at path, the file of environment e, is refused: it links (links
+// followed) to another environment's keys (credentials.json or <env>-credentials.json other than its own
+// name), which e must never read or rewrite; "" when it does not. Nothing is read.
+func foreignKeyLink(path string, e Environment) string {
+	name := linkedFileName(path)
+	folded := strings.ToLower(name)
+	if folded != keyFileNameOf(e) && (folded == keyFileName || strings.HasSuffix(folded, keyFileOtherEnvironment)) {
+		return name
+	}
+	return ""
 }
 
 // readSavedKeys returns the keys saved for clientID (case ignored; the first match in file order); nil and
@@ -220,8 +253,7 @@ func deleteKeyFile(path string) (bool, error) {
 func loadKeyFile(path string, plat platform) ([]keyEntry, error) {
 	refuse := func(why string) error { return &keyFileError{path: path, why: why} }
 	if name := linkedFileName(path); name != filepath.Base(path) {
-		folded := strings.ToLower(name)
-		if folded != keyFileName && strings.HasSuffix(folded, keyFileOtherEnvironment) {
+		if other := foreignKeyLink(path, keyFileEnvironment(path)); other != "" {
 			return nil, refuse("the file is a link to another environment's saved keys (" + name +
 				"); remove the link (each environment keeps its own keys)")
 		}

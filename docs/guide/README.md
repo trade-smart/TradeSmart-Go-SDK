@@ -19,7 +19,7 @@ included.
    shows an **App ID**; that is the **App Key** of this SDK.
 2. **Add the module**: `go get github.com/trade-smart/TradeSmart-Go-SDK/v2`.
 3. **Log in** once a day (the token is valid until 06:00 IST) with the login command
-   (`go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.2.0 login`, or any other
+   (`go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.3.0 login`, or any other
    TradeSmart SDK's), or from your own program.
 4. **Call the API** with `tradesmart.FromEnv(nil)`: no keys in your code.
 5. **Place, check, modify and cancel** your first order.
@@ -40,8 +40,9 @@ Step by step, with copy-paste code: **[Your first order in 10 minutes](getting-s
 | [Errors](errors.md) | The error types, `errors.As` and `errors.Is`, what "unknown" means, troubleshooting |
 | [Logging](logging.md) | `log/slog`, the logger names, what is logged and what never is |
 | [Contexts, goroutines and shutdown](contexts-goroutines-and-shutdown.md) | Cancellation and deadlines, the SDK's goroutines, handler panics, graceful shutdown, several accounts |
-| [The login command](login.md) | `tradesmart login`, `token-path` and `logout`, the saved token and keys, `RunCommand` |
+| [The login command](login.md) | `tradesmart login`, `token-path` and `logout`, the saved token and keys, `--sandbox`, `RunCommand` |
 | [Testing your code](testing.md) | The offline broker and its drills, your own interface, a local test server, `FromEnv` in tests, the SDK's own tests |
+| [The sandbox](sandbox.md) | TradeSmart's test environment: get access, log in with `--sandbox`, switch your code, go live, how it differs |
 | [Reference](reference.md) | Every function, method, type, enum and error in one page |
 | [Versioning and support](versioning.md) | Version numbers, supported Go versions, what counts as the public API, deprecation, retracted versions |
 | [Deviations](deviations.md) | Where the Go SDK differs from the Python reference SDK, and why |
@@ -88,7 +89,7 @@ import (
   programs (login, read your account, place and cancel on a test account, a stream with handlers, a
   stream with a `range` loop, a live option chain, a sliced order, GTT, OCO, a graceful-shutdown
   service skeleton, several accounts in one process, Greeks, analytics and the offline broker, the
-  last three offline).
+  three offline ones, and a read-only sandbox check).
 - [Changelog](https://github.com/trade-smart/TradeSmart-Go-SDK/blob/main/CHANGELOG.md).
 
 > Trading involves real money. The SDK never retries an order and tells you when an order's outcome is

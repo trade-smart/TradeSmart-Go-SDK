@@ -20,7 +20,9 @@ Import it as `tradesmart "github.com/trade-smart/TradeSmart-Go-SDK/v2"`.
 | `RateLimitMode`: `RateLimitWait`, `RateLimitRaise` | the rate-limit mode |
 | `BuildAuthorizeURL(cfg, appKey)`, `ComputeChecksum(appKey, secretKey, code)` | the login primitives |
 | `RunCommand(ctx, args, stdin, stdout, stderr) int` | the `tradesmart` command (`login`, `token-path`, `logout`) as a function ([The login command](login.md)) |
-| `Version` | `"2.2.0"` |
+| `Environment`: `EnvironmentProduction`, `EnvironmentSandbox`; `ClientConfig.Environment` | the environment a client or stream is built for ([The sandbox](sandbox.md)); `client.Environment()` and `stream.Environment()` read it |
+| `SandboxBaseURL`, `SandboxWsURL`, `SandboxAuthorizeURL`, `SandboxScriptMasterBaseURL` | the sandbox addresses (use the switch; never hand-set them) |
+| `Version` | `"2.3.0"` |
 
 ### Client methods (`*TradeSmart`)
 
@@ -28,7 +30,7 @@ Every network method takes `ctx context.Context` first and returns `(T, error)`.
 
 | Area | Methods |
 | --- | --- |
-| Login and token | `LoginURL`, `GenerateSession`, `SetAccessToken`, `SetToken`, `AccessToken`, `ClientID`, `Config`, `Close` |
+| Login and token | `LoginURL`, `GenerateSession`, `SetAccessToken`, `SetToken`, `AccessToken`, `ClientID`, `Config`, `Environment`, `Close` |
 | Account | `Profile`, `Margins`, `Positions`, `Holdings` |
 | Orders | `PlaceOrder`, `ModifyOrder`, `CancelOrder`, `ExitOrder`, `PlaceSlicedOrder`, `OrderMargin`, `Orders`, `OrderHistory`, `Trades` |
 | GTT and OCO | `PlaceGtt`, `ModifyGtt`, `CancelGtt`, `PlaceOco`, `ModifyOco`, `CancelOco`, `PendingGtts`, `TriggeredGtts`, `GttAlertTypes` |
@@ -94,7 +96,7 @@ keeps the reply in `Raw` and the unknown fields in `Extra`.
 | `StreamOptions` | `Config`, `Logger` and the handlers `OnTouchline`, `OnDepth`, `OnOrderUpdate`, `OnPosition`, `OnMessage`, `OnConnect`, `OnDisconnect`, `OnReconnect`, `OnStateChange`, `OnError` |
 | `Start`, `Run`, `Stop`, `Close`, `Messages` | life cycle and the `range` loop |
 | `SubscribeTouchline`, `SubscribeDepth`, `SubscribeOrders`, `SubscribePositions` and their `Unsubscribe...` | subscriptions |
-| `State`, `ReconnectCount`, `HeartbeatAcks`, `Snapshot` | status and the merged latest fields |
+| `State`, `ReconnectCount`, `HeartbeatAcks`, `Snapshot`, `Environment` | status and the merged latest fields |
 | `StreamMessage` and `ConnectAck`, `TouchlineAck`, `TouchlineFeed`, `DepthAck`, `DepthFeed`, `OrderUpdate`, `PositionAck`, `PositionUpdate`, `UnsubscribeAck`, `HeartbeatAck`, `UnknownMessage` | messages |
 | `OptionChain`, `OptionChainOptions`, `LiveOptionChain` | live option chains: `Rows`, `Snapshot`, `Strikes`, `Centre`, `Expiry`, `Exchange`, `Symbol`, `Recenter`, `Close`, `IsClosed` |
 
@@ -150,4 +152,5 @@ keeps the reply in `Raw` and the unknown fields in `Extra`.
 ## The command `cmd/tradesmart`
 
 `go install github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@latest`: `tradesmart login`,
-`tradesmart token-path`, `tradesmart logout` ([The login command](login.md)).
+`tradesmart token-path`, `tradesmart logout` ([The login command](login.md)); each takes `--sandbox` to work in
+the sandbox ([The sandbox](sandbox.md)).

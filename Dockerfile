@@ -8,10 +8,10 @@
 # `deps`, `dev` and `live` services) or 1.26 (the `go126` service, the floor).
 ARG GO=1.27
 
-# golang:1.27.4 (Debian bookworm)
-FROM golang:1.27.4@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5 AS go1.27
-# golang:1.26.11 (Debian bookworm)
-FROM golang:1.26.11@sha256:dd1390438221f8eeb6ac8d2c298a22a55a7212a09d2e66bee100f6103e036d62 AS go1.26
+# golang:1.27.5 (Debian bookworm)
+FROM golang:1.27.5@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS go1.27
+# golang:1.26.12 (Debian bookworm)
+FROM golang:1.26.12@sha256:5f240956f965ebed294243ca174e775f8357e25d3a7bce8923d69c0909b08f7f AS go1.26
 
 FROM go${GO} AS dev
 ENV GOTOOLCHAIN=local \

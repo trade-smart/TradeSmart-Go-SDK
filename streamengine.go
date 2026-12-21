@@ -103,6 +103,7 @@ type wsConn struct {
 	wake   chan struct{}    // the outbox has frames
 	opened time.Time
 	last   atomic.Int64 // time of the last frame, as nanoseconds since opened
+	normal atomic.Bool  // the server sent a close frame with the code 1000, a normal close
 	outbox [][]byte     // frames for the supervisor to write; guarded by the engine's lock
 }
 
@@ -179,7 +180,7 @@ type streamEngine struct {
 // connect. cfg is validated and copied; a nil logger discards every record, a nil dialer is the SDK's own.
 func newStreamEngine(creds streamCredentials, cfg ClientConfig, logger *slog.Logger, d dialer,
 	sink func(streamEvent)) (*streamEngine, error) {
-	config, err := clientConfig(&cfg)
+	config, err := clientConfig(&cfg, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -386,7 +387,7 @@ func (e *streamEngine) checkExpiry() error {
 		return nil
 	}
 	return authenticationError("Access token expired at "+tokenTimeText(token.ExpiresAt())+
-		" (tokens are valid until 06:00 IST); log in again: "+loginHint, "")
+		" (tokens are valid until 06:00 IST); log in again: "+loginHintOf(e.cfg.Environment), "")
 }
 
 // ---- connection (contract section 9.1) ----
@@ -455,18 +456,18 @@ func (e *streamEngine) authenticate(ctx context.Context, c *wsConn) error {
 func (e *streamEngine) awaitAck(ctx context.Context, c *wsConn, expired <-chan time.Time, lost error) error {
 	select {
 	case ack := <-c.ack:
-		return ackVerdict(ack)
+		return ackVerdict(ack, authNote(e.cfg, true))
 	case <-c.done:
 		select {
 		case ack := <-c.ack:
-			return ackVerdict(ack)
+			return ackVerdict(ack, authNote(e.cfg, true))
 		default:
 		}
 		return e.waitFailure(ctx, lost)
 	case <-expired:
 		select {
 		case ack := <-c.ack:
-			return ackVerdict(ack)
+			return ackVerdict(ack, authNote(e.cfg, true))
 		default:
 		}
 		return requestTimeoutError("No connect acknowledgement within " + secondsText(e.cfg.WsAuthTimeout) + "s")
@@ -475,14 +476,15 @@ func (e *streamEngine) awaitAck(ctx context.Context, c *wsConn, expired <-chan t
 	}
 }
 
-// ackVerdict is the outcome of an ak: nil when accepted, else the *AuthenticationError.
-func ackVerdict(ack *ConnectAck) error {
+// ackVerdict is the outcome of an ak: nil when accepted, else the *AuthenticationError, whose message ends
+// with note, the stream's environment note (contract sections 4.2 and 9.1).
+func ackVerdict(ack *ConnectAck, note string) error {
 	status := ""
 	if ack.Status != nil {
 		status = *ack.Status
 	}
 	if !ackAccepted(status) {
-		return &AuthenticationError{APIError: apiErrorOf("WebSocket authentication rejected (s="+status+")",
+		return &AuthenticationError{APIError: apiErrorOf("WebSocket authentication rejected (s="+status+")"+note,
 			"WebSocket", nil, "", nil, ack.Raw)}
 	}
 	return nil
@@ -596,6 +598,7 @@ func (e *streamEngine) read(c *wsConn) {
 	for {
 		_, data, err := c.ws.Read(c.ctx)
 		if err != nil {
+			c.normal.Store(websocket.CloseStatus(err) == websocket.StatusNormalClosure)
 			if errors.Is(err, websocket.ErrMessageTooBig) {
 				e.log.log(context.Background(), logStream, slog.LevelWarn,
 					safe("WebSocket message over "+strconv.Itoa(streamReadLimit)+" bytes; connection dropped"))

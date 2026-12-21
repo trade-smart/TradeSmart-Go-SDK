@@ -67,23 +67,32 @@ func tokenTimeText(t time.Time) string { return t.Format(tokenTimeLayout) }
 // made absolute against env.Cwd(); a symbolic link is not resolved (its own path is used). Under Windows
 // rules a backslash is a separator on any host. A needed but unknown home folder, or a path holding a NUL
 // character, is a *ConfigurationError naming the variable, never its value.
-func resolveTokenPath(env environment) (string, error) {
+func resolveTokenPath(env environment, e Environment) (string, error) {
 	plat := env.Platform()
-	if override, ok := envValue(env, tokenFileVar); ok {
+	names := variablesFor(e)
+	if override, ok := envValue(env, names.tokenFile); ok {
 		if strings.ContainsRune(override, 0) {
-			return "", newConfigurationError(tokenFileVar + " is not a valid path; set it to the token file's path")
+			return "", newConfigurationError(names.tokenFile + " is not a valid path; set it to the token file's path")
 		}
 		text := localSeparators(override, plat)
 		path := text
 		if text == "~" || strings.HasPrefix(text, "~/") || strings.HasPrefix(text, "~"+string(filepath.Separator)) {
-			home, err := homeFolder(env)
+			home, err := homeFolder(env, names.tokenFile)
 			if err != nil {
 				return "", err
 			}
 			path = filepath.Join(home, strings.TrimPrefix(text, "~"))
 		}
-		return absolutePath(env, path)
+		return absolutePath(env, path, names.tokenFile)
 	}
+	return defaultTokenPath(env, e)
+}
+
+// defaultTokenPath is the per-user default token file of e (token.json or sandbox-token.json in the per-user
+// folder), whatever the token file variables say. Its errors name e's token file variable.
+func defaultTokenPath(env environment, e Environment) (string, error) {
+	plat := env.Platform()
+	names := variablesFor(e)
 	variable := "XDG_CONFIG_HOME"
 	if plat == platformWindows {
 		variable = "APPDATA"
@@ -92,7 +101,7 @@ func resolveTokenPath(env environment) (string, error) {
 	if ok {
 		folder = localSeparators(folder, plat)
 	} else {
-		home, err := homeFolder(env)
+		home, err := homeFolder(env, names.tokenFile)
 		if err != nil {
 			return "", err
 		}
@@ -104,13 +113,13 @@ func resolveTokenPath(env environment) (string, error) {
 	}
 	if strings.ContainsRune(folder, 0) {
 		return "", newConfigurationError("the token file's folder (" + variable + " or the home folder) is not a " +
-			"valid path; fix it, or set " + tokenFileVar + " to the token file's full path")
+			"valid path; fix it, or set " + names.tokenFile + " to the token file's full path")
 	}
-	return absolutePath(env, filepath.Join(folder, "tradesmart", "token.json"))
+	return absolutePath(env, filepath.Join(folder, "tradesmart", defaultTokenFileName(e)), names.tokenFile)
 }
 
 // homeFolder returns the home folder, or a *ConfigurationError naming its variable when it is unknown.
-func homeFolder(env environment) (string, error) {
+func homeFolder(env environment, tokenFileName string) (string, error) {
 	home := pyStrip(env.HomeDir())
 	if home == "" || strings.ContainsRune(home, 0) {
 		variable := "HOME"
@@ -118,7 +127,7 @@ func homeFolder(env environment) (string, error) {
 			variable = "USERPROFILE"
 		}
 		return "", newConfigurationError("cannot find the home folder: " + variable + " is not set; set it, or set " +
-			tokenFileVar + " to the token file's path")
+			tokenFileName + " to the token file's path")
 	}
 	return localSeparators(home, env.Platform()), nil
 }
@@ -133,12 +142,13 @@ func localSeparators(text string, plat platform) string {
 }
 
 // absolutePath returns path made absolute against env.Cwd() and cleaned (lexically: links are not resolved).
-func absolutePath(env environment, path string) (string, error) {
+// Its error names variable, the token file variable of the environment the path is for.
+func absolutePath(env environment, path, variable string) (string, error) {
 	if absolute, ok := absoluteAgainst(env, path); ok {
 		return absolute, nil
 	}
 	return "", newConfigurationError("cannot find the current folder to complete the token file's relative " +
-		"path; set " + tokenFileVar + " to the token file's full path")
+		"path; set " + variable + " to the token file's full path")
 }
 
 // absoluteAgainst returns path made absolute against env.Cwd() and cleaned (lexically: links are not
@@ -168,7 +178,7 @@ func absoluteAgainst(env environment, path string) (string, bool) {
 // header (anything but visible ASCII) refuses the file too. Under Posix rules (on a Unix host) a file owned
 // by another user or with any group or other permission bit is refused. Every refusal is a
 // *ConfigurationError naming the file and the problem, never its contents.
-func readTokenFile(path string, now time.Time, plat platform) (*storedLogin, error) {
+func readTokenFile(path string, now time.Time, plat platform, e Environment) (*storedLogin, error) {
 	refuse := func(problem string) error { return newConfigurationError("the saved login at " + path + " " + problem) }
 	data, found, err := readPrivateFile(path, plat, refuse)
 	if err != nil || !found {
@@ -181,6 +191,15 @@ func readTokenFile(path string, now time.Time, plat platform) (*storedLogin, err
 	obj, ok := tree.(*RawObject)
 	if !ok {
 		return nil, refuse("is not a JSON object")
+	}
+	// The file's environment is checked first (before the other fields, timestamps and expiry), so a login of
+	// the other environment is named as such and its content is never judged or shown.
+	held, ok := fileEnvironmentOf(obj)
+	if !ok {
+		return nil, refuse("has an invalid 'environment'")
+	}
+	if held != e.orProduction() {
+		return nil, refuse("is for " + describeEnvironment(held) + otherEnvironmentLogin(e))
 	}
 	field := func(key string) (string, error) {
 		value, _ := obj.Get(key)
@@ -327,13 +346,13 @@ func parseTokenTime(text string) (time.Time, bool) {
 
 // writeTokenFile writes the login to path atomically, owner-only (see writePrivateFile), always with this
 // host's rules (on Windows the owner-only access list), whatever platform the caller names, as saveKeys does.
-func writeTokenFile(path string, l storedLogin, _ platform) error {
-	return writePrivateFile(path, encodeTokenFile(l), hostPlatform(), nil)
+func writeTokenFile(path string, l storedLogin, _ platform, e Environment) error {
+	return writePrivateFile(path, encodeTokenFile(l, e), hostPlatform(), nil)
 }
 
 // encodeTokenFile returns the file's JSON as Python's json.dumps writes it (", " and ": " separators, ASCII
 // only, other characters escaped as \uXXXX), with the timestamps at seconds precision and their own offset.
-func encodeTokenFile(l storedLogin) []byte {
+func encodeTokenFile(l storedLogin, e Environment) []byte {
 	var b strings.Builder
 	b.WriteString("{")
 	for i, member := range [][2]string{
@@ -346,6 +365,13 @@ func encodeTokenFile(l storedLogin) []byte {
 		writeASCIIJSONString(&b, member[0])
 		b.WriteString(": ")
 		writeASCIIJSONString(&b, member[1])
+	}
+	if e == EnvironmentSandbox {
+		// A sandbox login names itself, last; a production login has no environment field.
+		b.WriteString(", ")
+		writeASCIIJSONString(&b, "environment")
+		b.WriteString(": ")
+		writeASCIIJSONString(&b, string(EnvironmentSandbox))
 	}
 	b.WriteString("}")
 	return []byte(b.String())
@@ -441,3 +467,79 @@ func writeTemp(f *os.File, payload []byte, unixModes bool) error {
 	}
 	return f.Sync()
 }
+
+// ---- environments ----
+
+// defaultTokenFileName is the name of the token file of e in the default folder.
+func defaultTokenFileName(e Environment) string {
+	if e == EnvironmentSandbox {
+		return "sandbox-token.json"
+	}
+	return "token.json"
+}
+
+// fileEnvironmentOf reads the 'environment' field of a parsed token file: absent is production; a string is
+// stripped and its ASCII letter case ignored; anything else (another value, a non-string, null) is not
+// readable (ok false).
+func fileEnvironmentOf(obj *RawObject) (Environment, bool) {
+	value, present := obj.Get("environment")
+	if !present {
+		return EnvironmentProduction, true
+	}
+	text, isText := value.(string)
+	if !isText {
+		return "", false
+	}
+	return parseEnvironment(foldASCII(pyStrip(text)))
+}
+
+// tokenFileEnvironment is the environment the token file at path holds a login of; ok is false when the file
+// is absent or unreadable, is not a JSON object, or has an environment that cannot be read (nothing is
+// judged then).
+// Unlike readTokenFile it applies no owner or mode check: whatever its permissions, a file that holds the other
+// environment's login must not be replaced or removed (the check protects the content of a login being
+// used, not a file about to be judged).
+func tokenFileEnvironment(path string, _ platform) (Environment, bool) {
+	data, ok := readUnchecked(path)
+	if !ok {
+		return "", false
+	}
+	tree, err := parseJSON(data)
+	if err != nil {
+		return "", false
+	}
+	obj, isObject := tree.(*RawObject)
+	if !isObject {
+		return "", false
+	}
+	return fileEnvironmentOf(obj)
+}
+
+// readUnchecked reads a regular file of at most maxPrivateFileBytes without any owner or mode check; ok is
+// false when it is absent, not a regular file, too large or unreadable. Only tokenFileEnvironment uses it,
+// and the content only decides which environment the file belongs to.
+func readUnchecked(path string) ([]byte, bool) {
+	// Judged by its path first, as readPrivateFile does: opening a FIFO would wait for a writer.
+	if info, err := os.Stat(path); err != nil || !info.Mode().IsRegular() || info.Size() > maxPrivateFileBytes {
+		return nil, false
+	}
+	f, err := openPrivateFile(path)
+	if err != nil {
+		return nil, false
+	}
+	defer func() { _ = f.Close() }()
+	info, err := f.Stat()
+	if err != nil || !info.Mode().IsRegular() || info.Size() > maxPrivateFileBytes {
+		return nil, false
+	}
+	data, err := io.ReadAll(io.LimitReader(f, maxPrivateFileBytes+1))
+	if err != nil || len(data) > maxPrivateFileBytes {
+		return nil, false
+	}
+	return data, true
+}
+
+// otherEnvironmentLogin ends the refusal of a saved login of the other environment: the login command of the
+// client's environment e. A message ending with it names that command already, so FromEnv adds only the other
+// SDKs' commands after it.
+func otherEnvironmentLogin(e Environment) string { return "; log in with: " + loginCommand(e) }

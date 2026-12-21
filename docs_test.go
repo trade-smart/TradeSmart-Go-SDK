@@ -49,6 +49,7 @@ var guidePages = []string{
 	"logging.md",
 	"contexts-goroutines-and-shutdown.md",
 	"login.md",
+	"sandbox.md",
 	"testing.md",
 	"reference.md",
 	"versioning.md",
@@ -68,6 +69,7 @@ var wantExamples = []string{
 	"oco",
 	"offlinebroker",
 	"place-and-cancel",
+	"sandbox",
 	"several-accounts",
 	"sliced-order",
 	"stream-handlers",
@@ -426,6 +428,25 @@ func TestExamplesThatPlaceOrdersAreMarkedForATestAccount(t *testing.T) {
 		if places && (!marked || !strings.Contains(text, "far from the market")) {
 			t.Errorf("examples/%s places an order without the test-account and far-price marks", name)
 		}
+		if !places {
+			continue
+		}
+		if !strings.Contains(text, "TRADESMART_ENVIRONMENT=sandbox") || !strings.Contains(text, "docs/guide/sandbox.md") {
+			t.Errorf("examples/%s does not say how to run it in the sandbox", name)
+		}
+		shown := strings.Index(text, "\"Environment: %s (REST %s)\\n\"")
+		first := len(text)
+		for _, w := range writes {
+			if i := strings.Index(text, "client."+w); i >= 0 && i < first {
+				first = i
+			}
+		}
+		if shown < 0 || shown > first {
+			t.Errorf("examples/%s does not print the environment before it places an order", name)
+		}
+		if strings.Index(text, "fmt.Print") != strings.Index(text, "fmt.Printf(\"Environment: ") {
+			t.Errorf("examples/%s prints something before the environment line (a dry run included)", name)
+		}
 	}
 }
 
@@ -482,7 +503,7 @@ func TestReadmeLinksAreAbsoluteAndNameTheModule(t *testing.T) {
 	for _, line := range []string{
 		"go get github.com/trade-smart/TradeSmart-Go-SDK/v2",
 		"go install github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@latest",
-		"go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.2.0 login",
+		"go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.3.0 login",
 		"greeks.BlackScholes(",
 		"tradesmarttest.NewOfflineBrokerForTest(",
 	} {

@@ -4,10 +4,16 @@ A step-by-step path with the TradeSmart SDK for Go: get API access, add the modu
 first call, find an instrument, and place, check, modify and cancel one order.
 
 Trading involves real money. Every code block that places, modifies or cancels an order changes your
-real account: run those only on a test account, with prices far from the market as shown here. Blocks
-that only read are marked "read-only". The blocks that start with `package main` are whole programs;
+real account: run those only on the sandbox (or a test account), with prices far from the market as
+shown here. Blocks that only read are marked "read-only". The blocks that start with `package main` are whole programs;
 the shorter ones are the body of a function that has `ctx`, `client` and `stream` (see
 [About the code on these pages](README.md#about-the-code-on-these-pages)).
+
+> **Try it in the sandbox first?** TradeSmart runs a sandbox, a test environment that is not your live
+> account. Get sandbox access (it replaces step 1), log in with `tradesmart login --sandbox` (instead of
+> step 3), and build the client from a config with `cfg.Environment = tradesmart.EnvironmentSandbox`;
+> the other steps then work unchanged (the stream of step 9 follows the client). Check that
+> `client.Environment()` prints `sandbox` before step 6. See [The sandbox](sandbox.md).
 
 ## 1. Get API access
 
@@ -58,7 +64,7 @@ import (
 )
 
 func main() {
-	fmt.Println(tradesmart.Version) // 2.2.0
+	fmt.Println(tradesmart.Version) // 2.3.0
 }
 ```
 
@@ -74,12 +80,13 @@ go install github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@latest
 tradesmart login
 ```
 
-(or `go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.2.0 login` without
+(or `go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.3.0 login` without
 installing). It asks for your Client ID, App Key and Secret Key the first time and remembers the keys;
 [The login command](login.md) has every option. Every TradeSmart SDK's login command saves the token in
 the same per-user file, so the Python SDK's `python -m tradesmart login`, the JavaScript SDK's
-`npx tradesmart login`, the Java SDK's `java -jar tradesmart-<version>.jar login` or the .NET SDK's
-`dnx TradeSmart.Tool login` work too. The file is `%APPDATA%\tradesmart\token.json` on Windows and
+`npx tradesmart login`, the Java SDK's `java -jar tradesmart-<version>.jar login`, the .NET SDK's
+`dnx TradeSmart.Tool login` or the Rust SDK's `tradesmart login` (`cargo install tradesmart-cli`) work
+too. The file is `%APPDATA%\tradesmart\token.json` on Windows and
 `$XDG_CONFIG_HOME/tradesmart/token.json` (or `~/.config/tradesmart/token.json`) elsewhere;
 `TRADESMART_TOKEN_FILE` moves it.
 
@@ -195,7 +202,7 @@ if quote.LastPrice != nil && quote.TickSize != nil {
 
 ## 6. Place your first order, safely
 
-**This places a real order.** Use a test account. The order below is a one-share LIMIT buy at a price
+**This places a real order.** Use the sandbox (or a test account). The order below is a one-share LIMIT buy at a price
 far below the market, so it should rest unfilled. TradeSmart does not accept MARKET orders from the
 API. Prices must be on the instrument's tick grid: `tradesmart.RoundToTick` rounds a price to it.
 
