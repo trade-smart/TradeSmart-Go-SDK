@@ -398,7 +398,10 @@ func TestCliSandboxTokenFileHintNamesTheSandboxVariableAndCommand(t *testing.T) 
 	if strings.Contains(r.out(), "set TRADESMART_TOKEN_FILE") || strings.Contains(r.out(), "export TRADESMART_TOKEN_FILE") {
 		t.Errorf("the hints name the production variable:\n%s", r.out())
 	}
-	r.wantOut("export TRADESMART_SANDBOX_TOKEN_FILE=")
+	// The hint is the host shell's: export on POSIX, PowerShell and cmd lines on Windows.
+	for _, line := range envHintsFor(path, hostPlatform(), "TRADESMART_SANDBOX_TOKEN_FILE") {
+		r.wantOut(line)
+	}
 	r.wantOut("Forget them with `tradesmart logout --sandbox --token-file ")
 	if want := filepath.Join(filepath.Dir(path), "sandbox-credentials.json"); !fileExists(want) {
 		t.Errorf("the keys are not beside the token file in sandbox-credentials.json")
