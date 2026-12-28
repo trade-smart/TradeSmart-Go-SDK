@@ -19,7 +19,7 @@ included.
    shows an **App ID**; that is the **App Key** of this SDK.
 2. **Add the module**: `go get github.com/trade-smart/TradeSmart-Go-SDK/v2`.
 3. **Log in** once a day (the token is valid until 06:00 IST) with the login command
-   (`go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.3.0 login`, or any other
+   (`go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.4.0 login`, or any other
    TradeSmart SDK's), or from your own program.
 4. **Call the API** with `tradesmart.FromEnv(nil)`: no keys in your code.
 5. **Place, check, modify and cancel** your first order.

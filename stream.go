@@ -473,7 +473,7 @@ func (s *TradeSmartStream) Messages(ctx context.Context) iter.Seq2[StreamMessage
 // ---- subscriptions (contract section 9.4) ----
 
 // SubscribeTouchline subscribes to the touchline of keys. While the stream is not CONNECTED the subscription
-// is only registered and sent on (re)connect. Over the limit of 1000 subscriptions it is a
+// is only registered and sent on (re)connect. Over the limit of 5000 subscriptions it is a
 // *SubscriptionLimitError and nothing is sent; an invalid key a *RequestValidationError; after Stop a
 // *TradeSmartError. Usable inside a handler.
 func (s *TradeSmartStream) SubscribeTouchline(ctx context.Context, keys ...ScripKey) error {

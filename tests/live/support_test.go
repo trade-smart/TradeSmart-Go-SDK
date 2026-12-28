@@ -6,10 +6,12 @@ import (
 	"bufio"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"math"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -249,6 +251,136 @@ func TestTicksCountOnlyLiveUpdates(t *testing.T) {
 	chain.observe(&analytics.ChainRow{Token: "a", LastPrice: &price, UpdatedAt: &t1})
 	if !chain.observe(&analytics.ChainRow{Token: "a", LastPrice: &price, UpdatedAt: &t2}) || chain.ticks() != 1 {
 		t.Errorf("chain ticks: %d, want 1", chain.ticks())
+	}
+}
+
+func TestCapacityKeysAreUniqueNearestFirstAndMixed(t *testing.T) {
+	now := time.Date(2026, 12, 28, 11, 0, 0, 0, ist)
+	nse := []map[string]string{{"Token": "1", "TradingSymbol": "A-EQ"}, {"Token": "2", "TradingSymbol": "B-BE"},
+		{"Token": "", "TradingSymbol": "C-EQ"}, {"Token": "1", "TradingSymbol": "A-EQ"}}
+	nfo := []map[string]string{
+		{"Token": "14", "Instrument": "OPTIDX", "Expiry": "26-JAN-2027"},
+		{"Token": "13", "Instrument": "OPTIDX", "Expiry": "29-DEC-2026"},
+		{"Token": "12", "Instrument": "FUTIDX", "Expiry": "29-DEC-2026"},
+		{"Token": "15", "Instrument": "OPTIDX", "Expiry": "24-DEC-2026"}, // expired
+		{"Token": "16", "Instrument": "OPTIDX", "Expiry": "soon"},
+	}
+	got := capacityKeys(nse, nfo, now, 3)
+	if want := []string{"NFO|12", "NFO|13", "NSE|1"}; !slices.Equal(slices.Sorted(slices.Values(got)), want) {
+		t.Errorf("keys %v, want %v in some order", got, want)
+	}
+	if again := capacityKeys(nse, nfo, now, 3); !slices.Equal(got, again) {
+		t.Errorf("the order changes from run to run: %v and %v", got, again)
+	}
+	if got := capacityKeys(nse, nfo, now, 10); len(got) != 4 {
+		t.Errorf("%d keys, want the 4 there are", len(got))
+	}
+}
+
+// capacityOrder is 5,000 keys, as the capacity test sends them.
+func capacityOrder() []string {
+	order := make([]string, 5000)
+	for i := range order {
+		order[i] = "NSE|" + strconv.Itoa(i)
+	}
+	return order
+}
+
+func TestAckProblem(t *testing.T) {
+	order := capacityOrder()
+	for name, tc := range map[string]struct {
+		acked func(i int) bool
+		want  string
+	}{
+		"everything":         {func(int) bool { return true }, ""},
+		"a few lost replies": {func(i int) bool { return i%500 != 0 }, ""},
+		"one message of 100": {func(i int) bool { return i < 4900 }, "100 of 5000 not acknowledged, first at position 4901"},
+		"a limit of 1,000":   {func(i int) bool { return i < 1000 }, "4000 of 5000 not acknowledged, first at position 1001"},
+	} {
+		acked := map[string]bool{}
+		for i, key := range order {
+			if tc.acked(i) {
+				acked[key] = true
+			}
+		}
+		if got := ackProblem(order, acked); got != tc.want {
+			t.Errorf("%s: %q, want %q", name, got, tc.want)
+		}
+	}
+}
+
+func TestPriceProblems(t *testing.T) {
+	order := capacityOrder()
+	for name, tc := range map[string]struct {
+		priced func(i int) bool
+		want   string
+	}{
+		"everything":                {func(int) bool { return true }, ""},
+		"half of them quiet":        {func(i int) bool { return i%2 == 0 }, ""},
+		"an uneven mix":             {func(i int) bool { return i%2 == 0 || i%250 < 60 && i < 2500 }, ""},
+		"only the first 1,000":      {func(i int) bool { return i < 1000 }, "instruments 1001-1250: 0 sent a price"},
+		"only the first 4,500":      {func(i int) bool { return i < 4500 }, "instruments 4501-4750: 0 sent a price"},
+		"only the first 4,750":      {func(i int) bool { return i < 4750 }, "instruments 4751-5000: 0 sent a price"},
+		"4,750, and half are quiet": {func(i int) bool { return i < 4750 && i%2 == 0 }, "instruments 4751-5000: 0 sent a price"},
+		"a few stray prices":        {func(i int) bool { return i%500 == 0 }, "only 10 of 5000 sent a price: too few to judge"},
+	} {
+		prices := map[string]int{}
+		for i, key := range order {
+			if tc.priced(i) {
+				prices[key] = 1
+			}
+		}
+		got := strings.Join(priceProblems(order, prices), "; ")
+		if (tc.want == "") != (got == "") || !strings.Contains(got, tc.want) {
+			t.Errorf("%s: %q, want %q", name, got, tc.want)
+		}
+	}
+}
+
+// The replay is sorted: quiet options come first and busy equities last, so its blocks are judged against
+// what the same instruments did before.
+func TestReplayProblems(t *testing.T) {
+	var order []string
+	before := map[string]int{}
+	for i := range 5000 {
+		key := fmt.Sprintf("NFO|%04d", i)
+		switch {
+		case i >= 3000:
+			key = fmt.Sprintf("NSE|%04d", i)
+			before[key] = 20
+		case i%10 == 0:
+			before[key] = 5
+		case i%3 == 0:
+			before[key] = 1 // may well stay quiet the next time
+		}
+		order = append(order, key)
+	}
+	for name, tc := range map[string]struct {
+		again func(i int) bool
+		want  string
+	}{
+		"everything":               {func(int) bool { return true }, ""},
+		"quiet ones stay quiet":    {func(i int) bool { return before[order[i]] >= 3 }, ""},
+		"some busy ones pause":     {func(i int) bool { return before[order[i]] >= 3 && i%5 != 0 || i < 3000 }, ""},
+		"the last 500 are cut":     {func(i int) bool { return i < 4500 }, "0 of 100 busy instruments"},
+		"the last 200 are cut":     {func(i int) bool { return i < 4800 }, "0 of 100 busy instruments"},
+		"the first 1,000 only":     {func(i int) bool { return i < 1000 }, "0 of 100 busy instruments"},
+		"nothing after the replay": {func(int) bool { return false }, "0 of 100 busy instruments"},
+	} {
+		after := map[string]int{}
+		for i, key := range order {
+			if tc.again(i) {
+				after[key] = 1
+			}
+		}
+		got := strings.Join(replayProblems(order, before, after), "; ")
+		if (tc.want == "") != (got == "") || !strings.Contains(got, tc.want) {
+			t.Errorf("%s: %q, want %q", name, got, tc.want)
+		}
+	}
+	if got := replayProblems(order, map[string]int{order[0]: 9}, before); len(got) != 1 ||
+		!strings.Contains(got[0], "too few to judge") {
+		t.Errorf("one busy instrument: %q", got)
 	}
 }
 

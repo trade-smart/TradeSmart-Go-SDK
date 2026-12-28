@@ -19,7 +19,10 @@ const (
 	// A larger message drops the connection, which then reconnects.
 	streamReadLimit = 1 << 20
 	// maxSubscriptions is the subscription limit per connection (contract section 9.4).
-	maxSubscriptions = 1000
+	maxSubscriptions = 5000
+	// maxKeysPerFrame is the most instruments one (un)subscribe message names; a longer list goes out as
+	// several messages (contract section 9.4).
+	maxKeysPerFrame = 100
 	// closeTimeout bounds the closing handshake (CLOSE_TIMEOUT, contract section 9.7).
 	closeTimeout = 2 * time.Second
 )
@@ -47,6 +50,16 @@ func connectFrame(uid, accessToken string) []byte {
 
 // keyedFrame is a touchline or depth (un)subscription: {"t":<t>,"k":"EXCH|TOKEN#..."}.
 func keyedFrame(t string, keys []string) []byte { return frame("t", t, "k", strings.Join(keys, "#")) }
+
+// keyedFrames is the (un)subscription of any number of keys: one keyedFrame per maxKeysPerFrame keys, in
+// order; none for no keys.
+func keyedFrames(t string, keys []string) [][]byte {
+	var frames [][]byte
+	for part := range slices.Chunk(keys, maxKeysPerFrame) {
+		frames = append(frames, keyedFrame(t, part))
+	}
+	return frames
+}
 
 // ordersFrame subscribes to order updates.
 func ordersFrame(actid string) []byte { return frame("t", "o", "actid", actid) }

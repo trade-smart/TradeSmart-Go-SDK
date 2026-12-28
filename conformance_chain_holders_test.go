@@ -150,7 +150,7 @@ func scripKeysOf(t *testing.T, keys []string) []ScripKey {
 	return out
 }
 
-// The holder table alone: the 1000 limit counts a key held by the client and a chain once, and the replay
+// The holder table alone: the 5000 limit counts a key held by the client and a chain once, and the replay
 // is the sorted union of every holder's keys.
 func TestHolderTableCountsSharedKeysOnceAndReplaysTheUnion(t *testing.T) {
 	h := newHolderTable()

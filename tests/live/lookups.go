@@ -4,6 +4,8 @@ package live
 
 import (
 	"errors"
+	"fmt"
+	"math/rand/v2"
 	"slices"
 	"strings"
 	"sync"
@@ -191,6 +193,142 @@ func nearestOption(rows []map[string]string, exchange tradesmart.Exchange, symbo
 		return calls[0], true
 	}
 	return calls[len(calls)/2], true
+}
+
+// capacityKeys returns up to n unique EXCH|TOKEN keys: the NSE equities (-EQ), then the NFO futures and
+// options still trading at now, nearest expiry first, since those trade most. They come in one fixed mixed
+// order, so that every part of the list holds the same share of busy instruments.
+func capacityKeys(nse, nfo []map[string]string, now time.Time, n int) []string {
+	type contract struct {
+		key    string
+		option bool
+		expiry time.Time
+	}
+	var keys []string
+	for _, row := range nse {
+		if strings.HasSuffix(cell(row, "TradingSymbol"), "-EQ") && cell(row, "Token") != "" {
+			keys = append(keys, "NSE|"+cell(row, "Token"))
+		}
+	}
+	var contracts []contract
+	for _, row := range nfo {
+		expiry, err := time.Parse("02-Jan-2006", cell(row, "Expiry"))
+		if err != nil || cell(row, "Token") == "" || !trading(tradesmart.ExchangeNFO, expiry, now) {
+			continue
+		}
+		option := strings.HasPrefix(strings.ToUpper(cell(row, "Instrument")), optionPrefix)
+		contracts = append(contracts, contract{"NFO|" + cell(row, "Token"), option, expiry})
+	}
+	slices.SortStableFunc(contracts, func(a, b contract) int {
+		if a.option != b.option {
+			if b.option {
+				return -1
+			}
+			return 1
+		}
+		return a.expiry.Compare(b.expiry)
+	})
+	for _, c := range contracts {
+		keys = append(keys, c.key)
+	}
+	seen := map[string]bool{}
+	keys = slices.DeleteFunc(keys, func(k string) bool {
+		dup := seen[k]
+		seen[k] = true
+		return dup
+	})
+	keys = keys[:min(n, len(keys))]
+	order := rand.New(rand.NewPCG(1, 2)) //nolint:gosec // a fixed order, not a secret
+	order.Shuffle(len(keys), func(i, j int) { keys[i], keys[j] = keys[j], keys[i] })
+	return keys
+}
+
+const (
+	// priceBlock is how many instruments priceProblems judges together, as sent.
+	priceBlock = 250
+	// busyPrices is how many prices make an instrument busy: it can be expected to send one again.
+	busyPrices = 3
+	// busyGroup is how many busy instruments replayProblems judges together, in the order of the replay.
+	busyGroup = 100
+	// enoughPrices is how many instruments must have sent a price, or be busy, before anything is judged.
+	enoughPrices = 500
+)
+
+// ackProblem says that 1% or more of order, as sent, was never acknowledged ("" when it was): a few replies
+// get lost, and one refused message of 100 is more than that.
+func ackProblem(order []string, acked map[string]bool) string {
+	missing, first := 0, 0
+	for i, key := range order {
+		if !acked[key] {
+			missing++
+			if first == 0 {
+				first = i + 1
+			}
+		}
+	}
+	if missing*100 < len(order) {
+		return ""
+	}
+	return fmt.Sprintf("%d of %d not acknowledged, first at position %d", missing, len(order), first)
+}
+
+// priceProblems names the blocks of order in which fewer than half as many instruments sent a price as in
+// the average block. order is mixed (capacityKeys), so every block should be about equally busy; a single
+// quiet instrument proves nothing.
+func priceProblems(order []string, prices map[string]int) []string {
+	if len(prices) < enoughPrices {
+		return []string{fmt.Sprintf("only %d of %d sent a price: too few to judge", len(prices), len(order))}
+	}
+	var problems []string
+	for from := 0; from < len(order); from += priceBlock {
+		block := order[from:min(from+priceBlock, len(order))]
+		sent := 0
+		for _, key := range block {
+			if prices[key] > 0 {
+				sent++
+			}
+		}
+		if average := len(prices) * len(block) / len(order); sent*2 < average {
+			problems = append(problems, fmt.Sprintf("instruments %d-%d: %d sent a price, %d in the average block",
+				from+1, from+len(block), sent, average))
+		}
+	}
+	return problems
+}
+
+// replayProblems names the parts of the replay in which fewer than half of the instruments that were busy
+// before the reconnect sent a price after it. order is the order of the replay, which is sorted and so not
+// evenly busy: each part is judged against what the same instruments did before.
+func replayProblems(order []string, before, after map[string]int) []string {
+	type instrument struct {
+		position int
+		key      string
+	}
+	var busy []instrument
+	for i, key := range order {
+		if before[key] >= busyPrices {
+			busy = append(busy, instrument{i + 1, key})
+		}
+	}
+	if len(busy) < enoughPrices {
+		return []string{fmt.Sprintf("only %d instruments were busy before the reconnect: too few to judge", len(busy))}
+	}
+	var problems []string
+	groups := len(busy) / busyGroup
+	for g := range groups {
+		group := busy[g*len(busy)/groups : (g+1)*len(busy)/groups] // even parts, no small rest at the end
+		again := 0
+		for _, item := range group {
+			if after[item.key] > 0 {
+				again++
+			}
+		}
+		if again*2 < len(group) {
+			problems = append(problems, fmt.Sprintf("replayed instruments %d-%d: %d of %d busy instruments sent a price again",
+				group[0].position, group[len(group)-1].position, again, len(group)))
+		}
+	}
+	return problems
 }
 
 // cell is the trimmed value of column in row.

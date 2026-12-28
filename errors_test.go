@@ -119,11 +119,11 @@ func TestErrorTextIsTheMessage(t *testing.T) {
 		"NetworkError":        &NetworkError{TransportError{TradeSmartError{Message: "connection refused"}}},
 		"RateLimitError":      &RateLimitError{APIError: APIError{TradeSmartError: TradeSmartError{Message: "too many"}}, RetryAfter: &retry},
 		"ResponseParseError":  &ResponseParseError{TradeSmartError: TradeSmartError{Message: "not JSON"}},
-		"SubscriptionLimitEr": &SubscriptionLimitError{TradeSmartError{Message: "over 1000"}},
+		"SubscriptionLimitEr": &SubscriptionLimitError{TradeSmartError{Message: "over 5000"}},
 	}
 	want := map[string]string{
 		"TradeSmartError": "m1", "ConfigurationError": "client is closed", "NetworkError": "connection refused",
-		"RateLimitError": "too many", "ResponseParseError": "not JSON", "SubscriptionLimitEr": "over 1000",
+		"RateLimitError": "too many", "ResponseParseError": "not JSON", "SubscriptionLimitEr": "over 5000",
 	}
 	for name, err := range errs {
 		if err.Error() != want[name] {

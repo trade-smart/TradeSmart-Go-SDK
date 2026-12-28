@@ -57,7 +57,7 @@ pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const TransactionTypeSell Trans
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ValidityDay Validity = "DAY"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ValidityEOS Validity = "EOS"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const ValidityIOC Validity = "IOC"
-pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const Version = "2.3.0"
+pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, const Version = "2.4.0"
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func At(t time.Time) TimeInput
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func BuildAuthorizeURL(cfg ClientConfig, appKey string) (string, error)
 pkg github.com/trade-smart/TradeSmart-Go-SDK/v2, func ComputeChecksum(appKey, secretKey, code string) (string, error)

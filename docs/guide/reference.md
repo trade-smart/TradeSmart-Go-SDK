@@ -22,7 +22,7 @@ Import it as `tradesmart "github.com/trade-smart/TradeSmart-Go-SDK/v2"`.
 | `RunCommand(ctx, args, stdin, stdout, stderr) int` | the `tradesmart` command (`login`, `token-path`, `logout`) as a function ([The login command](login.md)) |
 | `Environment`: `EnvironmentProduction`, `EnvironmentSandbox`; `ClientConfig.Environment` | the environment a client or stream is built for ([The sandbox](sandbox.md)); `client.Environment()` and `stream.Environment()` read it |
 | `SandboxBaseURL`, `SandboxWsURL`, `SandboxAuthorizeURL`, `SandboxScriptMasterBaseURL` | the sandbox addresses (use the switch; never hand-set them) |
-| `Version` | `"2.3.0"` |
+| `Version` | `"2.4.0"` |
 
 ### Client methods (`*TradeSmart`)
 

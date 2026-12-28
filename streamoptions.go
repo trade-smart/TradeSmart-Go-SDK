@@ -30,6 +30,7 @@ type StreamOptions struct {
 	// OnPosition gets each position message: a *PositionAck (pk) or a *PositionUpdate (pm).
 	OnPosition func(StreamMessage)
 	// OnConnect runs each time the stream is CONNECTED (after the first connect and after each reconnect).
+	// Every subscription made so far has been sent by then: subscribing again here would send it twice.
 	OnConnect func()
 	// OnDisconnect runs once each time CONNECTED is left, paired with an earlier OnConnect; never after a
 	// failed first connect.

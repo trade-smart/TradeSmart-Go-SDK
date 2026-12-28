@@ -64,7 +64,7 @@ import (
 )
 
 func main() {
-	fmt.Println(tradesmart.Version) // 2.3.0
+	fmt.Println(tradesmart.Version) // 2.4.0
 }
 ```
 
@@ -80,7 +80,7 @@ go install github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@latest
 tradesmart login
 ```
 
-(or `go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.3.0 login` without
+(or `go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.4.0 login` without
 installing). It asks for your Client ID, App Key and Secret Key the first time and remembers the keys;
 [The login command](login.md) has every option. Every TradeSmart SDK's login command saves the token in
 the same per-user file, so the Python SDK's `python -m tradesmart login`, the JavaScript SDK's

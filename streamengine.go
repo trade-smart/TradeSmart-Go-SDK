@@ -675,7 +675,7 @@ func (e *streamEngine) change(ctx context.Context, kind subKind, keys []ScripKey
 			return nil
 		}
 	}
-	var f []byte
+	var frames [][]byte
 	switch kind {
 	case subTouchline:
 		if add {
@@ -683,14 +683,14 @@ func (e *streamEngine) change(ctx context.Context, kind subKind, keys []ScripKey
 				return err
 			}
 			e.holders.clientAdd(wire)
-			f = keyedFrame("t", wire)
+			frames = keyedFrames("t", wire)
 		} else {
 			// A key a live option chain still holds stays subscribed (contract section 9.4).
 			last := e.holders.clientRemove(wire)
 			if len(last) == 0 {
 				return nil
 			}
-			f = keyedFrame("u", last)
+			frames = keyedFrames("u", last)
 		}
 	case subDepth:
 		if add {
@@ -698,30 +698,27 @@ func (e *streamEngine) change(ctx context.Context, kind subKind, keys []ScripKey
 				return err
 			}
 			addKeys(e.depth, wire)
-			f = keyedFrame("d", wire)
+			frames = keyedFrames("d", wire)
 		} else {
 			removeKeys(e.depth, wire)
-			f = keyedFrame("ud", wire)
+			frames = keyedFrames("ud", wire)
 		}
 	case subOrders:
 		e.orders = add
-		f = unsubscribeOrdersFrame()
+		frames = [][]byte{unsubscribeOrdersFrame()}
 		if add {
-			f = ordersFrame(e.creds.clientID)
+			frames = [][]byte{ordersFrame(e.creds.clientID)}
 		}
 	case subPositions:
 		e.positions = add
-		f = unsubscribePositionsFrame()
+		frames = [][]byte{unsubscribePositionsFrame()}
 		if add {
-			f = positionsFrame(e.creds.clientID)
+			frames = [][]byte{positionsFrame(e.creds.clientID)}
 		}
 	default:
 		return &TradeSmartError{Message: "unknown subscription kind"}
 	}
-	if e.conn != nil && e.machine.current() == StreamStateConnected {
-		e.conn.outbox = append(e.conn.outbox, f)
-		e.conn.signal()
-	}
+	e.sendLocked(frames...)
 	return nil
 }
 
@@ -744,12 +741,8 @@ func (e *streamEngine) checkLimitLocked(touchline, depth []string) error {
 // replayLocked queues the requests that restore every subscription on c: touchline (keys sorted), depth
 // (sorted), orders, positions.
 func (e *streamEngine) replayLocked(c *wsConn) {
-	if e.holders.size() > 0 {
-		c.outbox = append(c.outbox, keyedFrame("t", e.holders.keys()))
-	}
-	if len(e.depth) > 0 {
-		c.outbox = append(c.outbox, keyedFrame("d", sortedKeys(e.depth)))
-	}
+	c.outbox = append(c.outbox, keyedFrames("t", e.holders.keys())...)
+	c.outbox = append(c.outbox, keyedFrames("d", sortedKeys(e.depth))...)
 	if e.orders {
 		c.outbox = append(c.outbox, ordersFrame(e.creds.clientID))
 	}

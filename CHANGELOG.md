@@ -4,6 +4,21 @@ All notable changes to the TradeSmart SDK for Go (module `github.com/trade-smart
 are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [2.4.0] — 2026-12-28
+
+Default `User-Agent`: `tradesmart-go/2.4.0`. A minor release: one stream takes up to 5,000 subscriptions.
+
+### Changed
+
+- **A stream takes up to 5,000 subscriptions (was 1,000).** The count is as before: the distinct touchline
+  instruments plus the distinct depth instruments. One more is a `*SubscriptionLimitError`, nothing sent, and
+  its message reads `Subscription limit exceeded: 5001 > 5000 per connection`. The limit is still that of the
+  whole login, since TradeSmart keeps only the newest stream connection of a login.
+- **A long list of instruments goes out in messages of at most 100**, in order: your subscribe and unsubscribe
+  calls, a live option chain's instruments, and everything that is subscribed again after a reconnect. Before,
+  the whole list was one message. Nothing changes in how you call the SDK, but unsubscribing from more than
+  100 instruments in one call now brings several `*UnsubscribeAck` messages, one per 100, instead of one.
+
 ## [2.3.0] — 2026-12-21
 
 Default `User-Agent`: `tradesmart-go/2.3.0`. A minor release: the sandbox switch, which lets the same

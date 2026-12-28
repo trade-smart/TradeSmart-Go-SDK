@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -57,8 +58,8 @@ func TestStreamConnectsAndAuthenticatesOverLoopback(t *testing.T) {
 	if got := srv.conn(0).received(); got[0] != testConnectFrame {
 		t.Errorf("connect frame %s", got[0])
 	}
-	if agents := srv.userAgents(); !slices.Equal(agents, []string{"tradesmart-go/2.3.0"}) {
-		t.Errorf("User-Agent %q, want tradesmart-go/2.3.0", agents)
+	if agents := srv.userAgents(); !slices.Equal(agents, []string{"tradesmart-go/2.4.0"}) {
+		t.Errorf("User-Agent %q, want tradesmart-go/2.4.0", agents)
 	}
 	if err := e.close(context.Background()); err != nil {
 		t.Fatalf("close: %v", err)
@@ -398,6 +399,84 @@ func TestStreamNormalCloseByTheServerNamesTheLikelySecondStream(t *testing.T) {
 	}
 }
 
+// numbered returns n NSE keys (tokens 1 to n) and the same keys as wire text, sorted as a replay sends them.
+func numbered(n int) ([]ScripKey, []string) {
+	keys := make([]ScripKey, n)
+	wire := make([]string, n)
+	for i := range keys {
+		keys[i] = ScripKey{"NSE", strconv.Itoa(i + 1)}
+		wire[i] = "NSE|" + strconv.Itoa(i+1)
+	}
+	slices.Sort(wire)
+	return keys, wire
+}
+
+func TestStreamReplaysLongListsInMessagesOf100(t *testing.T) {
+	checkNoLeaks(t)
+	synctest.Test(t, func(t *testing.T) {
+		srv := newPipeWSServer(t)
+		e, _, _ := newTestEngine(t, srv, nil)
+		ctx := context.Background()
+		keys, wire := numbered(250)
+		for _, err := range []error{
+			e.subscribe(ctx, subTouchline, keys),
+			e.subscribe(ctx, subDepth, keys),
+			e.subscribe(ctx, subOrders, nil),
+			e.subscribe(ctx, subPositions, nil),
+		} {
+			if err != nil {
+				t.Fatalf("subscribe: %v", err)
+			}
+		}
+		connectOrFail(t, e)
+		synctest.Wait()
+		got := srv.conn(0).received()
+		if len(got) != 9 { // connect, 3 touchline, 3 depth, orders, positions
+			t.Fatalf("%d frames, want 9", len(got))
+		}
+		if touchline, depth := splitKeys(t, got[1:4], "t"), splitKeys(t, got[4:7], "d"); !slices.Equal(touchline, wire) ||
+			!slices.Equal(depth, wire) {
+			t.Errorf("replayed %d touchline and %d depth keys, want the 250 of each, sorted", len(touchline), len(depth))
+		}
+		if tail := []string{`{"t":"o","actid":"TEST123"}`, `{"t":"p","uid":"TEST123"}`}; !slices.Equal(got[7:], tail) {
+			t.Errorf("the replay ends with %q, want %q", got[7:], tail)
+		}
+	})
+}
+
+// A connection lost in the middle of a long list: the next one gets the whole list, each key once.
+func TestStreamConnectionLostWithinALongListReplaysAllOfIt(t *testing.T) {
+	checkNoLeaks(t)
+	synctest.Test(t, func(t *testing.T) {
+		srv := newPipeWSServer(t)
+		var lists atomic.Int32
+		ack := ackScript("Ok")
+		srv.setScript(func(sc *wsServerConn, frame string) {
+			ack(sc, frame)
+			if frameType(frame) == "t" && lists.Add(1) == 3 {
+				_ = sc.ws.CloseNow() // drop() would wait for this very handler
+			}
+		})
+		e, _, _ := newTestEngine(t, srv, nil)
+		connectOrFail(t, e)
+		keys, wire := numbered(5000)
+		if err := e.subscribe(context.Background(), subTouchline, keys); err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(5 * time.Second)
+		synctest.Wait()
+		if srv.count() != 2 || e.state() != StreamStateConnected {
+			t.Fatalf("%d connections, state %s", srv.count(), e.state())
+		}
+		if n := len(srv.conn(0).received()); n >= 51 {
+			t.Fatalf("the first connection got all %d frames: it was not lost within the list", n)
+		}
+		if got := splitKeys(t, srv.conn(1).received()[1:], "t"); !slices.Equal(got, wire) {
+			t.Errorf("the second connection got %d keys, want the 5000 once and sorted", len(got))
+		}
+	})
+}
+
 func TestStreamSubscriptionMadeWhileReconnectingIsSentOnce(t *testing.T) {
 	checkNoLeaks(t)
 	synctest.Test(t, func(t *testing.T) {
@@ -614,6 +693,67 @@ func TestStreamMessageOverTheReadLimitDropsTheConnection(t *testing.T) {
 	})
 }
 
+// splitKeys returns the keys of consecutive frames of one kind, in order, and fails on a frame of another kind
+// or with more than 100 keys.
+func splitKeys(t *testing.T, frames []string, kind string) []string {
+	t.Helper()
+	var keys []string
+	for _, f := range frames {
+		tree, err := parseJSON([]byte(f))
+		if err != nil {
+			t.Fatalf("frame %q: %v", f, err)
+		}
+		k, _ := tree.(*RawObject).Get("k")
+		text, _ := k.(string)
+		part := strings.Split(text, "#")
+		if frameType(f) != kind || len(part) > 100 {
+			t.Fatalf("a %q frame with %d keys, want %q and at most 100", frameType(f), len(part), kind)
+		}
+		keys = append(keys, part...)
+	}
+	return keys
+}
+
+// A long list goes out as messages of at most 100 instruments, in the order given, for every keyed request.
+func TestStreamSendsLongListsInMessagesOf100(t *testing.T) {
+	checkNoLeaks(t)
+	synctest.Test(t, func(t *testing.T) {
+		srv := newPipeWSServer(t)
+		e, _, _ := newTestEngine(t, srv, nil)
+		connectOrFail(t, e)
+		ctx := context.Background()
+		keys := make([]ScripKey, 250)
+		wire := make([]string, 250)
+		for i := range keys {
+			keys[i] = ScripKey{"NSE", strconv.Itoa(i + 1)}
+			wire[i] = "NSE|" + strconv.Itoa(i+1)
+		}
+		holder := new(int)
+		sent := 1 // the connect frame
+		for _, step := range []struct {
+			kind string
+			do   func() error
+		}{
+			{"t", func() error { return e.subscribe(ctx, subTouchline, keys) }},
+			{"d", func() error { return e.subscribe(ctx, subDepth, keys) }},
+			{"u", func() error { return e.unsubscribe(ctx, subTouchline, keys) }},
+			{"ud", func() error { return e.unsubscribe(ctx, subDepth, keys) }},
+			{"t", func() error { return e.chainAcquire(holder, wire) }},
+			{"u", func() error { e.chainRelease(holder, wire); return nil }},
+		} {
+			if err := step.do(); err != nil {
+				t.Fatalf("%s: %v", step.kind, err)
+			}
+			synctest.Wait()
+			frames := srv.conn(0).received()[sent:]
+			sent += len(frames)
+			if got := splitKeys(t, frames, step.kind); len(frames) != 3 || !slices.Equal(got, wire) {
+				t.Errorf("%s: %d frames, %d keys; want 3 frames with the 250 keys in order", step.kind, len(frames), len(got))
+			}
+		}
+	})
+}
+
 func TestStreamSubscriptionLimitSendsNothingOnRefusal(t *testing.T) {
 	checkNoLeaks(t)
 	synctest.Test(t, func(t *testing.T) {
@@ -621,19 +761,19 @@ func TestStreamSubscriptionLimitSendsNothingOnRefusal(t *testing.T) {
 		e, _, _ := newTestEngine(t, srv, nil)
 		connectOrFail(t, e)
 		ctx := context.Background()
-		keys := make([]ScripKey, 1000)
+		keys := make([]ScripKey, 5000)
 		for i := range keys {
 			keys[i] = ScripKey{"NSE", strconv.Itoa(i + 1)}
 		}
 		if err := e.subscribe(ctx, subTouchline, keys); err != nil {
-			t.Fatalf("1000 subscriptions: %v", err)
+			t.Fatalf("5000 subscriptions: %v", err)
 		}
 		synctest.Wait()
 		sent := len(srv.conn(0).received())
 		var limit *SubscriptionLimitError
-		err := e.subscribe(ctx, subTouchline, []ScripKey{{"NSE", "1001"}})
-		if !errors.As(err, &limit) || err.Error() != "Subscription limit exceeded: 1001 > 1000 per connection" {
-			t.Fatalf("the 1001st subscription: %v", err)
+		err := e.subscribe(ctx, subTouchline, []ScripKey{{"NSE", "5001"}})
+		if !errors.As(err, &limit) || err.Error() != "Subscription limit exceeded: 5001 > 5000 per connection" {
+			t.Fatalf("the 5001st subscription: %v", err)
 		}
 		// A key subscribed to both touchline and depth counts twice.
 		if err := e.subscribe(ctx, subDepth, []ScripKey{{"NSE", "1"}}); !errors.As(err, &limit) {
@@ -643,13 +783,18 @@ func TestStreamSubscriptionLimitSendsNothingOnRefusal(t *testing.T) {
 		if got := len(srv.conn(0).received()); got != sent {
 			t.Fatalf("frames %d after the refusals, want %d (nothing sent)", got, sent)
 		}
-		// Nothing was registered either: a reconnect replays the 1000 keys only.
+		// Nothing was registered either: a reconnect replays the 5000 keys only, each once and sorted.
 		srv.conn(0).drop()
 		time.Sleep(time.Second)
 		synctest.Wait()
 		replay := srv.conn(1).received()
-		if len(replay) != 2 || strings.Contains(replay[1], "1001") || strings.Count(replay[1], "#") != 999 {
-			t.Errorf("replay %d frames", len(replay))
+		want := make([]string, len(keys))
+		for i := range keys {
+			want[i] = "NSE|" + strconv.Itoa(i+1)
+		}
+		slices.Sort(want)
+		if got := splitKeys(t, replay[1:], "t"); !slices.Equal(got, want) {
+			t.Errorf("replay %d frames with %d keys, want the 5000 keys once and sorted", len(replay), len(got))
 		}
 		// A key already subscribed is not new: subscribing it again is allowed and sent again.
 		if err := e.subscribe(ctx, subTouchline, []ScripKey{{"NSE", "5"}}); err != nil {

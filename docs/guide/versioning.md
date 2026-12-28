@@ -13,7 +13,7 @@ released as the git tag `vMAJOR.MINOR.PATCH` of this repository.
 The major version is part of the module path, as Go's module system requires: every 2.x release is
 `github.com/trade-smart/TradeSmart-Go-SDK/v2`, and a 3.0.0 would be a new module path ending in `/v3`,
 so `go get -u` never moves your code to a new major version. The major version 2 matches the other
-TradeSmart SDKs; **2.2.0 was the first release of the Go SDK**, so there is nothing to migrate from; 2.3.0 adds the sandbox switch (see [The sandbox](sandbox.md)).
+TradeSmart SDKs; **2.2.0 was the first release of the Go SDK**, so there is nothing to migrate from; 2.3.0 adds the sandbox switch (see [The sandbox](sandbox.md)) and 2.4.0 raises the stream's limit to 5,000 subscriptions (see [Streaming](streaming.md)).
 
 Check the version your program uses:
 

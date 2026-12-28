@@ -8,7 +8,7 @@ import (
 )
 
 // The holders of touchline keys (contract sections 9.4 and 9.9; vectors chain_holders.json): the client
-// itself (one holder however often it subscribes) and each live option chain. The replay and the 1000 limit
+// itself (one holder however often it subscribes) and each live option chain. The replay and the 5000 limit
 // use the union of every holder's keys, each key counted once. The engine keeps one table under its lock.
 //
 //   - The client's subscribe always sends t for every key given and makes the client a holder.
@@ -222,7 +222,7 @@ func (e *streamEngine) feedOne(feed chainFeed, key string, at time.Time, deliver
 }
 
 // chainAcquire makes holder (a live chain) a holder of keys (EXCH|TOKEN wire keys); when CONNECTED, a t goes
-// out for the keys that had no holder. Over the limit of 1000 subscriptions it is a *SubscriptionLimitError
+// out for the keys that had no holder. Over the limit of 5000 subscriptions it is a *SubscriptionLimitError
 // and nothing is registered or sent; on a closed stream a *TradeSmartError.
 func (e *streamEngine) chainAcquire(holder any, keys []string) error {
 	e.mu.Lock()
@@ -237,7 +237,7 @@ func (e *streamEngine) chainAcquire(holder any, keys []string) error {
 		return err
 	}
 	if first := e.holders.acquire(holder, keys); len(first) > 0 {
-		e.sendLocked(keyedFrame("t", first))
+		e.sendLocked(keyedFrames("t", first)...)
 	}
 	return nil
 }
@@ -251,7 +251,7 @@ func (e *streamEngine) chainRelease(holder any, keys []string) {
 		return
 	}
 	if last := e.holders.release(holder, keys); len(last) > 0 {
-		e.sendLocked(keyedFrame("u", last))
+		e.sendLocked(keyedFrames("u", last)...)
 	}
 }
 
@@ -283,10 +283,11 @@ func (e *streamEngine) heldBy(holder any) []string {
 	return e.holders.heldBy(holder)
 }
 
-// sendLocked queues frame when CONNECTED (the lock is held); otherwise the replay sends the registry.
-func (e *streamEngine) sendLocked(frame []byte) {
+// sendLocked queues frames, in order, when CONNECTED (the lock is held); otherwise the replay sends the
+// registry.
+func (e *streamEngine) sendLocked(frames ...[]byte) {
 	if e.conn != nil && e.machine.current() == StreamStateConnected {
-		e.conn.outbox = append(e.conn.outbox, frame)
+		e.conn.outbox = append(e.conn.outbox, frames...)
 		e.conn.signal()
 	}
 }

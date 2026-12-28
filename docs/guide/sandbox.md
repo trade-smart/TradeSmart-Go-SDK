@@ -35,11 +35,11 @@ TradeSmart sets the sandbox account's limits to ₹10 lakh when it enables acces
 ## Log in
 
 ```bash
-go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.3.0 login --sandbox
+go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.4.0 login --sandbox
 ```
 
 (or `tradesmart login --sandbox` when the command is installed; this page writes the commands as
-`tradesmart ...`, and with `go run` the same arguments follow `.../cmd/tradesmart@v2.3.0`). The command asks for your sandbox user
+`tradesmart ...`, and with `go run` the same arguments follow `.../cmd/tradesmart@v2.4.0`). The command asks for your sandbox user
 id and the sandbox App Key and Secret Key (or reads `TRADESMART_SANDBOX_CLIENT_ID`,
 `TRADESMART_SANDBOX_APP_KEY` and `TRADESMART_SANDBOX_SECRET_KEY`), opens the sandbox login page,
 receives the code on `http://127.0.0.1:8080/callback` and saves the token. Its first line is
@@ -80,7 +80,7 @@ file that holds the other environment's login, so copying `token.json` to `sandb
 work: a sandbox client refuses the copy with a message naming `tradesmart login --sandbox`;
 `tradesmart login --sandbox` refuses to save over it and `tradesmart logout --sandbox` refuses to remove
 it. Both refusals name the logout of the copy's own environment, with the path quoted for your shell:
-`<path> holds a production login; use another --token-file, or remove it with: go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.3.0 logout --token-file '<path>'`
+`<path> holds a production login; use another --token-file, or remove it with: go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.4.0 logout --token-file '<path>'`
 (the logout's refusal reads `<path> holds a production login; not removed; remove it with: ...`). On
 Windows, a path quoted for PowerShell only is followed by ` (PowerShell)`, and while
 `TRADESMART_ENVIRONMENT` is set the refusal ends with ` (unset TRADESMART_ENVIRONMENT first)`: while it

@@ -15,7 +15,7 @@ tradesmart login
 or, without installing, a pinned version:
 
 ```bash
-go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.3.0 login
+go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.4.0 login
 ```
 
 `go install` puts the program in `$(go env GOBIN)`, or `$(go env GOPATH)/bin`; add that folder to your

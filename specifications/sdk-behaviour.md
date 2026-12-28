@@ -657,7 +657,7 @@ Python reference: `_transport/codec.py`, `errors.py`, `endpoints/base.py`.
 | `TradeSmartError` | — | Base of every SDK error | — |
 | `ConfigurationError` | TradeSmartError | Bad configuration, missing keys, closed client, bad `request()` name | yes (nothing sent) |
 | `RequestValidationError` | TradeSmartError | Parameters failed client validation; `errors` list (below) | yes (nothing sent) |
-| `SubscriptionLimitError` | TradeSmartError | > 1000 stream subscriptions | yes |
+| `SubscriptionLimitError` | TradeSmartError | > 1000 stream subscriptions (Go: 5000, 9.4) | yes |
 | `TransportError` | TradeSmartError | Network-level base | — |
 | `NetworkError` | TransportError | Could not connect / connection lost | read: yes; order: only when the connection never opened |
 | `RequestTimeoutError` | TransportError | Timed out | read: yes; order: only connect/pool timeout |
@@ -1772,10 +1772,15 @@ a tuple that is not one pair, or an invalid key raises `RequestValidationError`.
 - At most **1000** subscriptions per connection, counted as the distinct touchline keys plus the
   distinct depth keys (a key subscribed to both counts twice): exceeding it raises
   `SubscriptionLimitError` and nothing is sent. Key vectors: `scrip_keys.json`.
+- **Go: 5000**, from Go SDK 2.4.0; every other SDK keeps 1000, and "the 1000 limit" below reads
+  5000 for Go. The Go SDK also splits a `t`, `u`, `d` or `ud` list into messages of at most 100 keys, in order, all
+  queued under the one send lock (so one call can bring several `uk` / `udk`); the other SDKs send one message.
 - **One stream per login.** TradeSmart keeps only the newest stream connection of a login: another one
   (in the same program or not) makes the server close the older one at once with code 1000 (observed on
-  production 2026-12-20; its docs only say to prefer one connection). The 1000 above are therefore in
-  practice per login; what is subscribed past them is refused silently. The SDK does not prevent a second
+  production 2026-12-20; its docs only say to prefer one connection). The limit above is therefore in
+  practice per login. Past its limit the server refuses silently (no error, no disconnect):
+  production took 1000 on 2026-12-20 and 5000 since 2026-12-27, for every client; the other SDKs keep 1000 for
+  now. The server seems to count a repeated subscribe of a held key as one more (not confirmed). The SDK does not prevent a second
   stream: it logs the likely cause (9.5), and every SDK's streaming guide says to use one stream per login.
 - After CLOSED every subscribe/unsubscribe raises `TradeSmartError` (a stream is single-use).
 - **Atomic with the replay.** Updating the registry and sending the request happen together
@@ -2428,7 +2433,7 @@ created, with a message that names the setting and never echoes the value. Types
   than 10 orders per second)"` (3.4).
 
 The vectors spell the non-finite inputs as the strings `"NaN"`, `"Infinity"`, `"-Infinity"`
-and give each error's `message`. Fixed constants (not configurable): subscription limit 1000,
+and give each error's `message`. Fixed constants (not configurable): subscription limit 1000 (Go: 5000, 9.4),
 rate-limit table (3.4; the `option_chain` group 5 per second and 60 per minute, the quotes and
 tpseries groups), `count` of `option_chain` / `option_chain_snapshot` and of the live option
 chain 1 to 50 (live chain default 25), live-chain auto-recentre distance 2 listed strikes and at

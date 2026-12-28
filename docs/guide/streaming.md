@@ -46,13 +46,25 @@ keys:
 
 Each has an `Unsubscribe...` twin. A subscription made while the stream is not connected is
 registered and sent on (re)connect; after a reconnect every subscription is sent again. More than
-1000 subscriptions is a `*SubscriptionLimitError` (nothing sent); an invalid key a
-`*RequestValidationError` that names the key's position, never its value.
+5000 subscriptions is a `*SubscriptionLimitError` (nothing sent); an invalid key a
+`*RequestValidationError` that names the key's position, never its value. An instrument subscribed for
+both touchline and depth counts twice. You may pass thousands of instruments in one call: the SDK sends
+them in messages of at most 100, so unsubscribing from more than 100 brings several `*UnsubscribeAck`.
+The limit of 5000 was measured on TradeSmart's live server; the sandbox's own limit has not been measured.
+
+**Unsubscribe from an instrument before you subscribe to it again.** The SDK counts it once but sends it
+again, and TradeSmart's server seems to count each repeat as one more subscription for as long as the
+connection lasts (TradeSmart has not confirmed this). Repeats add up, and the server may then refuse new
+instruments without any message, although the SDK's own count is below 5000. After a reconnect the SDK sends
+each instrument once by itself, so do not subscribe again in `OnConnect` or `OnReconnect`: subscribe once.
+A live option chain's instruments are subscribed already, so subscribing to one of them yourself is a repeat,
+even the first time, and `UnsubscribeTouchline` sends nothing while the chain uses it: subscribe to it before
+you open the chain, or leave room below 5000 for it.
 
 **Use one stream per login.** TradeSmart keeps only the newest stream connection of a login: when a
 second one opens, in the same program or in another, the server closes the first. Both streams then
 reconnect and close each other again and again, and each misses updates meanwhile. Run one stream and
-share its data. The 1,000 subscriptions are therefore in practice the limit of the whole login. The
+share its data. The 5,000 subscriptions are therefore in practice the limit of the whole login. The
 sign is this WARN of the logger `tradesmart.stream`, repeated:
 
 ```text
@@ -172,7 +184,8 @@ same time yields one error and ends.
 Messages wait for a slow handler or loop in a queue; nothing is ever dropped. Once
 `StreamBacklogLimit` (1000) messages wait, a new touchline or depth tick of an instrument is merged
 into the newest waiting tick of that instrument (the latest value of each field wins) instead of
-queued. Acknowledgements and order and position updates are never merged. One WARNING is logged when
+queued. With thousands of instruments one burst of ticks can pass that limit: raise `StreamBacklogLimit`
+when you need every tick (to build candles, say). Acknowledgements and order and position updates are never merged. One WARNING is logged when
 merging starts and one when the queue has drained to half the limit.
 
 ## Reconnects and states

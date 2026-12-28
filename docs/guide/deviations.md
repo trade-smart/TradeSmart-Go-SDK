@@ -147,6 +147,9 @@ a broken or hostile server, file or caller from using up memory. Real data stays
   says it ends the stream with a `NetworkError`); a stream that runs all day recovers from a transient
   write failure like from any other drop.
 
+- **A stream takes up to 5,000 subscriptions** (Python: 1,000), counted the same way, and a list of more than
+  100 instruments goes out as several messages of at most 100 (Python sends one message).
+
 ## Offline broker (`tradesmarttest`)
 
 - **A broker-built client's token is text with no expiry** (Python: a synthetic login valid for 24 hours).

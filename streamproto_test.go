@@ -6,6 +6,7 @@ import (
 	"os"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -108,6 +109,25 @@ func TestParseNeverFailsAndGivesUnknownMessage(t *testing.T) {
 	in, _ = testParse(t, `{"t":"zz","x":"1"}`)
 	if in.msg.MessageType() != "zz" || in.wire == nil {
 		t.Errorf("unknown type: %q, wire %v", in.msg.MessageType(), in.wire)
+	}
+}
+
+func TestKeyedFramesHoldAtMost100Keys(t *testing.T) {
+	keys := make([]string, 201)
+	for i := range keys {
+		keys[i] = "NSE|" + strconv.Itoa(i+1)
+	}
+	for n, sizes := range map[int][]int{0: nil, 1: {1}, 99: {99}, 100: {100}, 101: {100, 1}, 200: {100, 100}, 201: {100, 100, 1}} {
+		var got []int
+		var joined []string
+		for _, f := range keyedFrames("d", keys[:n]) {
+			part := splitKeys(t, []string{string(f)}, "d")
+			got = append(got, len(part))
+			joined = append(joined, part...)
+		}
+		if !slices.Equal(got, sizes) || !slices.Equal(joined, keys[:n]) {
+			t.Errorf("%d keys: frames of %v, want %v with every key in order", n, got, sizes)
+		}
 	}
 }
 

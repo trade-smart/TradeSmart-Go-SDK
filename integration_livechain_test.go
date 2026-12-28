@@ -756,15 +756,15 @@ func TestLiveChainARefusedAutomaticRecentreGoesToOnErrorAndStillStartsTheWait(t 
 		}
 		h := newChainHarness(t, opts)
 		h.start()
-		filler := make([]ScripKey, 0, 995)
-		for i := 1; i <= 995; i++ {
+		filler := make([]ScripKey, 0, 4995)
+		for i := 1; i <= 4995; i++ {
 			filler = append(filler, ScripKey{"NSE", strconv.Itoa(i)})
 		}
 		if err := h.s.SubscribeTouchline(context.Background(), filler...); err != nil {
 			t.Fatal(err)
 		}
 		c := h.chain(&OptionChainOptions{Strike: PriceInt(25000), Count: 1, Underlying: chainUnderlying,
-			AutoRecenter: true}) // 995 + 4 + 1 = 1000
+			AutoRecenter: true}) // 4995 + 4 + 1 = 5000
 		h.tick(chainUnderlying, "25110")
 		var limit *SubscriptionLimitError
 		if errorCount() != 1 || !errors.As(errs[0], &limit) {

@@ -93,7 +93,7 @@ type LiveOptionChain struct {
 // first OnUpdate closed before OptionChain returned is returned closed.
 //
 // Errors: an argument the contract refuses is a *RequestValidationError, before anything is downloaded or
-// subscribed; no matching contract an error naming similar symbols, nothing subscribed; more than 1000
+// subscribed; no matching contract an error naming similar symbols, nothing subscribed; more than 5000
 // subscriptions a *SubscriptionLimitError, nothing sent; a stopped stream (also one that stops while the
 // chain starts) a *TradeSmartError; a script-master download failure its error (the stream stays usable);
 // ctx's error when ctx ends during the download or the wait for the first window.
@@ -582,7 +582,7 @@ func (c *LiveOptionChain) moveTo(target decimal.Decimal, fresh *chainSeries) err
 // both windows keep their values. ctx bounds the script-master read.
 //
 // Errors: a strike that is not a decimal is a *RequestValidationError; the expiry no longer listed an error
-// (the chain unchanged); more than 1000 subscriptions a *SubscriptionLimitError (the chain unchanged); a
+// (the chain unchanged); more than 5000 subscriptions a *SubscriptionLimitError (the chain unchanged); a
 // closed chain (also one closed meanwhile) or stream a *TradeSmartError; a download failure its error.
 func (c *LiveOptionChain) Recenter(ctx context.Context, strike Price) error {
 	if c.IsClosed() {

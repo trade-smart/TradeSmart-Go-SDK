@@ -53,7 +53,7 @@ func (e *RequestValidationError) As(target any) bool {
 	return e != nil && asTradeSmartError(&e.TradeSmartError, target)
 }
 
-// SubscriptionLimitError is a stream subscription over the limit (1000).
+// SubscriptionLimitError is a stream subscription over the limit (5000).
 type SubscriptionLimitError struct {
 	TradeSmartError
 }

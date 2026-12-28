@@ -503,7 +503,7 @@ func TestReadmeLinksAreAbsoluteAndNameTheModule(t *testing.T) {
 	for _, line := range []string{
 		"go get github.com/trade-smart/TradeSmart-Go-SDK/v2",
 		"go install github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@latest",
-		"go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.3.0 login",
+		"go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.4.0 login",
 		"greeks.BlackScholes(",
 		"tradesmarttest.NewOfflineBrokerForTest(",
 	} {
