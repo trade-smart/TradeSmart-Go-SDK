@@ -4,6 +4,18 @@ All notable changes to the TradeSmart SDK for Go (module `github.com/trade-smart
 are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [2.4.1] — 2026-12-28
+
+Default `User-Agent`: `tradesmart-go/2.4.1`. A security fix of the WebSocket library; nothing else changes.
+
+### Security
+
+- **The WebSocket library `github.com/coder/websocket` is 1.8.17 (was 1.8.15), which fixes
+  [GHSA-33vc-2298-wqj8](https://github.com/coder/websocket/security/advisories)** (High): a
+  malicious server, or a proxy that can change its replies, could make one stream connection attempt allocate about
+  1 GiB of memory. It affects availability only. Nothing changes in how you call the SDK. On an earlier version of
+  the SDK, run `go get github.com/coder/websocket@v1.8.17` in your own module.
+
 ## [2.4.0] — 2026-12-28
 
 Default `User-Agent`: `tradesmart-go/2.4.0`. A minor release: one stream takes up to 5,000 subscriptions.

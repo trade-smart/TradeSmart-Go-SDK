@@ -2,7 +2,7 @@
 // three live ticks. Run it once after your first sandbox login to see that the switch, the login and the
 // stream all work. It places no order.
 //
-//	go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.4.0 login --sandbox
+//	go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.4.1 login --sandbox
 //	go run ./examples/sandbox
 //
 // Set-up: see docs/guide/sandbox.md (sandbox access comes from TradeSmart). The program asks for the

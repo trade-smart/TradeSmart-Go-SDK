@@ -100,9 +100,11 @@ func TestLayoutNamesNoPrivateMaterial(t *testing.T) {
 	}, nil)
 }
 
+// The versions are pinned here as well as in go.mod, so an update (a Dependabot pull request, say) fails until
+// someone has reviewed what changed in the library and moves both together.
 func TestGoModRequiresExactlyTheRuntimeDependencies(t *testing.T) {
 	want := map[string]string{
-		"github.com/coder/websocket":    "v1.8.15",
+		"github.com/coder/websocket":    "v1.8.17",
 		"github.com/shopspring/decimal": "v1.6.0",
 	}
 	f, err := os.Open(filepath.Join(moduleRoot(t), "go.mod"))
@@ -155,7 +157,7 @@ func TestGoModRequiresExactlyTheRuntimeDependencies(t *testing.T) {
 	}
 	for path, version := range want {
 		if got[path] != version {
-			t.Errorf("go.mod requires %s %q, want %q", path, got[path], version)
+			t.Errorf("go.mod requires %s %q, want %q (review the library's changes, then update this test too)", path, got[path], version)
 		}
 	}
 }

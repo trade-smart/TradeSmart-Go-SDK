@@ -58,8 +58,8 @@ func TestStreamConnectsAndAuthenticatesOverLoopback(t *testing.T) {
 	if got := srv.conn(0).received(); got[0] != testConnectFrame {
 		t.Errorf("connect frame %s", got[0])
 	}
-	if agents := srv.userAgents(); !slices.Equal(agents, []string{"tradesmart-go/2.4.0"}) {
-		t.Errorf("User-Agent %q, want tradesmart-go/2.4.0", agents)
+	if agents := srv.userAgents(); !slices.Equal(agents, []string{"tradesmart-go/2.4.1"}) {
+		t.Errorf("User-Agent %q, want tradesmart-go/2.4.1", agents)
 	}
 	if err := e.close(context.Background()); err != nil {
 		t.Fatalf("close: %v", err)

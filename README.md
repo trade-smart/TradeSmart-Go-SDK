@@ -6,7 +6,7 @@ TradeSmart's official Go client for the [TradeSmart API V2](https://apidocs.trad
 for Go 1.26 or newer on Linux, macOS and Windows. Log in once a day, read your account, find
 instruments, place and manage orders, and stream live prices and order updates.
 
-> **Version 2.4.0.** Trading involves real money: read the
+> **Version 2.4.1.** Trading involves real money: read the
 > [Orders guide](https://github.com/trade-smart/TradeSmart-Go-SDK/blob/main/docs/guide/orders.md)
 > before sending anything that changes state, and try your program in the
 > [sandbox](https://github.com/trade-smart/TradeSmart-Go-SDK/blob/main/docs/guide/sandbox.md) first.
@@ -66,7 +66,7 @@ go install github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@latest
 tradesmart login
 ```
 
-or, without installing, `go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.4.0 login`.
+or, without installing, `go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.4.1 login`.
 
 Then, in your program (*illustrative*: inside a function that returns an `error`):
 

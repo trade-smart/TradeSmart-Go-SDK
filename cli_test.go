@@ -602,8 +602,8 @@ func TestCliShellHints(t *testing.T) {
 
 // TestLoginHintNamesTheGoCommand: the hint pins the command to the SDK's own version, as the guides do.
 func TestLoginHintNamesTheGoCommand(t *testing.T) {
-	want := "`go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.4.0 login`"
-	if Version != "2.4.0" {
+	want := "`go run github.com/trade-smart/TradeSmart-Go-SDK/v2/cmd/tradesmart@v2.4.1 login`"
+	if Version != "2.4.1" {
 		t.Fatalf("Version = %s: update this test and the guides' go run line", Version)
 	}
 	if !strings.Contains(loginHint, want) {

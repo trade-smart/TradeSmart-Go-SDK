@@ -86,7 +86,7 @@ A duration is a number of seconds; a count an integer (`2.0` is refused); an unk
 | `OrderRateLimitPerSecond` (`order_rate_limit_per_second`) | 10 | order calls (place, modify, cancel, exit) per second, 1 to 30; above 10 only with `AlgoID` |
 | `OrderRateLimitPerMinute` (`order_rate_limit_per_minute`) | 600 | order calls (place, modify, cancel, exit) per rolling 60 s, 1 to 600; lower it if your account is still on a lower limit |
 | `AlgoID` (`algo_id`) | none | exchange-approved algo ID for every order and modify |
-| `UserAgent` (`user_agent`) | `tradesmart-go/2.4.0` | printable ASCII |
+| `UserAgent` (`user_agent`) | `tradesmart-go/2.4.1` | printable ASCII |
 | `LogPayloads` (`log_payloads`) | false | request and response bodies, redacted, at DEBUG |
 | `CheckTokenExpiry` (`check_token_expiry`) | true | refuse a call with an expired `AccessToken` before sending |
 | `HeartbeatInterval` (`heartbeat_interval`) | 30 s | stream heartbeat |
